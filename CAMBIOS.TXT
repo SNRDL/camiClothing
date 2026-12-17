@@ -1,0 +1,6 @@
+- Agregar en la barra de navegacion un boton de contacto que rediriga al whatsapp. Con el mensaje "Hola buenas, queria consultar..."
+- El usuario va a poder hacer click en los productos para poder informarce sobre las dimensiones de los talles con una guia de talles para cada uno, colores disponibles 
+para la prenda. La guia de talles va a ser una imagen.
+- Comentar el codigo para facilitar la busqueda y analisis de cada contenedor.
+- Cambiar por "logo.jpeg" en barra nav y footer.
+- Revisa los "a" del footer porque aparece el puntero de seleccion en espacios en blanco.

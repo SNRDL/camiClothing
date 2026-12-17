@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f4ee" />
+    <meta name="description" content="Prendas para llevar tus ideas puestas. Descubrí la colección y creá algo propio con Cami Clothing." />
+    <title>Cami Clothing - Remeras Personalizables </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js?v=cart-carousel-fix-20261215" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Cami Clothing, inicio"><span class="brand-mark">c.</span><span>cami<span class="brand-light">clothing</span></span></a>
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#productos">Productos</a><a class="nav-link" href="#como-comprar">¿Cómo comprar?</a><a class="nav-link" href="#personalizar">Personalizar</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button cart-trigger" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.2 12H3.8L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span class="cart-count" aria-live="polite">0</span></button>
+        <button class="menu-toggle icon-button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </header>
+    <div class="mobile-nav-backdrop"></div>
+    <nav class="mobile-nav" aria-label="Menú móvil">
+      <div class="mobile-nav-top"><span>MENÚ</span><button class="mobile-close" aria-label="Cerrar menú">×</button></div>
+      <a href="#home">Home <b>↗</b></a><a href="#productos">Productos <b>↗</b></a><a href="#como-comprar">¿Cómo comprar? <b>↗</b></a><a href="#personalizar">Personalizar <b>↗</b></a>
+      <p>Tu idea, en una prenda.</p>
+    </nav>
+
+    <main>
+      <section class="hero" id="home" aria-label="Colección destacada">
+        <div class="hero-copy">
+          <div class="hero-text" aria-live="polite"><h1 id="hero-title">Lo que<br />imaginás,<br /><em>te lo ponés.</em></h1><p id="hero-description" class="hero-description">Prendas para llevar un poco de vos a donde vayas. Elegí tu favorita o creá algo único.</p></div>
+          <a class="button button-dark" href="#productos">Explorar prendas<span>↗</span></a>
+        </div>
+        <div class="hero-visual"><div class="hero-image-wrap"><img id="hero-image" src="-imagenes/hero-image.png" alt="Remera blanca de algodón con diseño minimalista" /></div></div>
+      </section>
+
+      <section class="catalog section-wrap" id="productos">
+        <div class="section-heading catalog-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span>CATÁLOGO</span><h2>Encontrá tu favorita<span class="accent-dot">.</span></h2></div></div>
+        <div class="catalog-toolbar"></div>
+        <div class="catalog-grid" id="catalog-grid"></div>
+      </section>
+
+      <section class="how section-wrap" id="como-comprar">
+        <div class="how-intro"><span class="eyebrow"><span class="eyebrow-line"></span>FÁCIL Y A TU TIEMPO</span><h2>¿Cómo<br />comprar<span class="accent-dot">?</span></h2><p>Un par de pasos y tu idea empieza a tomar forma.</p><a class="button button-dark" href="#productos">Elegir mi prenda <span>↗</span></a></div>
+        <div class="steps-list">
+          <article class="step">
+            <span class="step-number">01</span>
+            <div>
+              <h3>Elegí tu base</h3>
+              <p>Explorá el catálogo y encontrá la prenda que más te guste. Comentanos que estilo elegiste.</p>
+            </div>
+          </article>
+          <article class="step">
+            <span class="step-number">02</span>
+            <div>
+              <h3>Sumala al pedido</h3>
+              <p>Indicá talle y cantidad en tu pedido y enviá tu pedido por WhatsApp.</p>
+            </div>
+          </article>
+          <article class="step">
+            <span class="step-number">03</span>
+            <div>
+              <h3>Coordinamos últimos detalles</h3>
+              <p>Si querés personalizarla, contanos qué detalles tenés en mente. Confirmamos disponibilidad, personalización, medios de pago y entrega.</p>
+            </div>
+          </article>
+          <article class="step">
+            <span class="step-number">04</span>
+            <div>
+              <h3>¡Ya es tuya!</h3>
+              <p>Con el pago confirmado, coordinamos el proceso y te comentamos los tiempos de entrega.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="customize" id="personalizar">
+        <div class="custom-image">
+          <img src="-imagenes/personalizar-section.png" alt="Estilo urbano con una prenda personalizada" loading="lazy" />
+        </div>
+        <div class="custom-copy"> 
+          <h2>¿Qué podés<br />personalizar?</h2>
+          <p>Un dibujo que hiciste, una frase que te representa. Contanos cómo la imaginás y nosotros nos encargamos de llevarlo a una prenda.</p>
+        <div class="custom-options">
+          <div>
+            <p>
+              <b>Estampas y dibujos</b>
+              <small>Tu arte o una idea desde cero</small>
+            </p>
+          </div>
+          <div>
+            <p><b>Frases y detalles</b><small>Tipografía, ubicación y tamaño</small></p>
+          </div>
+          <div>
+            <p><b>Colores y combinaciones</b><small>Elegí una base que vaya con vos</small></p>
+          </div>
+        </div>
+          <a class="button button-light" href="#productos">Elegir una prenda base <span>↗</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-top">
+        <a class="brand footer-brand" href="#home"><span class="brand-mark">c</span><span>cami<span class="brand-light">clothing</span></span></a>
+        <a class="back-top" href="#home">VOLVER ARRIBA <span>↑</span></a>
+      </div>
+      <div class="footer-directory">
+        <div class="footer-social"><span class="footer-label">REDES SOCIALES</span>
+          <div>
+            <a href="https://www.instagram.com/cami_clothing09/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+            <a href="https://www.tiktok.com/@cami_clothing09?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+            <a href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer"># ↗</a>
+          </div>
+        </div>
+        <div class="footer-nav-group"><span class="footer-label">NAVEGACIÓN</span>
+          <nav aria-label="Navegación del pie">
+            <a href="#productos">Productos</a>
+            <a href="#como-comprar">Cómo comprar</a>
+            <a href="#personalizar">Personalizar</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="copyright">© CAMI CLOTHING</span>
+      </div>
+    </footer>
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de compras" aria-hidden="true">
+      <div class="drawer-header">
+        <div><span class="eyebrow">
+          <span class="eyebrow-line"></span>TU SELECCIÓN</span><h2>Mi pedido <span class="cart-drawer-count">(0)</span></h2>
+        </div>
+        <button class="drawer-close icon-button" aria-label="Cerrar carrito">×</button>
+      </div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-empty" id="cart-empty"></h3></a></div>
+      <div class="cart-footer">
+        <div class="cart-subtotal">
+          <span>Subtotal estimado</span><b id="cart-subtotal">$0</b>
+        </div><small>El precio final se confirma al coordinar tu pedido.</small>
+        <button class="button button-dark checkout-button" id="checkout-button">Continuar por WhatsApp <span>↗</span>
+        </button>
+      </div>
+    </aside>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
