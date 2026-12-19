@@ -9,24 +9,27 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="app.js?v=cart-carousel-fix-20261215" defer></script>
+    <link rel="stylesheet" href="styles.css?v=7" />
+    <script src="catalogo.js?v=5" defer></script>
+    <script src="app.js?v=7" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="Cami Clothing, inicio"><span class="brand-mark">c.</span><span>cami<span class="brand-light">clothing</span></span></a>
+      <a class="brand" href="#home" aria-label="Cami Clothing, inicio"><img src="-imagenes/logo.png" alt="" /></a>
       <nav class="desktop-nav" aria-label="Navegación principal">
         <a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#productos">Productos</a><a class="nav-link" href="#como-comprar">¿Cómo comprar?</a><a class="nav-link" href="#personalizar">Personalizar</a>
       </nav>
       <div class="header-actions">
+        <a class="nav-link contact-nav" data-contact href="#">Contacto</a>
         <button class="icon-button cart-trigger" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.2 12H3.8L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span class="cart-count" aria-live="polite">0</span></button>
-        <button class="menu-toggle icon-button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+        <button class="menu-toggle icon-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button>
       </div>
     </header>
-    <div class="mobile-nav-backdrop"></div>
-    <nav class="mobile-nav" aria-label="Menú móvil">
-      <div class="mobile-nav-top"><span>MENÚ</span><button class="mobile-close" aria-label="Cerrar menú">×</button></div>
+    <div class="mobile-nav-backdrop" id="mobile-backdrop"></div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Menú móvil" inert>
+      <div class="mobile-nav-top"><span>MENÚ</span></div>
       <a href="#home">Home <b>↗</b></a><a href="#productos">Productos <b>↗</b></a><a href="#como-comprar">¿Cómo comprar? <b>↗</b></a><a href="#personalizar">Personalizar <b>↗</b></a>
+      <a data-contact href="#">Contacto  <b>↗</b></a>
       <p>Tu idea, en una prenda.</p>
     </nav>
 
@@ -39,10 +42,25 @@
         <div class="hero-visual"><div class="hero-image-wrap"><img id="hero-image" src="-imagenes/hero-image.png" alt="Remera blanca de algodón con diseño minimalista" /></div></div>
       </section>
 
+      <!-- Productos destacados. Se eligen desde catalogo.js. -->
+      <section class="featured section-wrap" aria-labelledby="featured-title">
+        <div class="section-heading featured-heading"><h2 id="featured-title">Productos destacados<span class="accent-dot">.</span></h2>
+          <div class="featured-controls"><button class="carousel-arrow" id="featured-prev" type="button" aria-controls="featured-rail" aria-label="Destacados anteriores">←</button><button class="carousel-arrow" id="featured-next" type="button" aria-controls="featured-rail" aria-label="Destacados siguientes">→</button></div>
+        </div>
+        <div class="featured-stage">
+          <div class="featured-rail" id="featured-rail" role="region" aria-labelledby="featured-title" aria-roledescription="carrusel" aria-live="off"></div>
+        </div>
+      </section>
+
       <section class="catalog section-wrap" id="productos">
         <div class="section-heading catalog-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span>CATÁLOGO</span><h2>Encontrá tu favorita<span class="accent-dot">.</span></h2></div></div>
-        <div class="catalog-toolbar"></div>
+        <!-- Tipo de prenda y carga del catálogo -->
+        <div class="catalog-toolbar"><div class="filter-list" role="group" aria-label="Tipo de prenda">
+          <button class="filter-button selected" type="button" data-group="normal" aria-pressed="true">Normales</button>
+          <button class="filter-button" type="button" data-group="compartida" aria-pressed="false">Compartidas</button>
+        </div></div>
         <div class="catalog-grid" id="catalog-grid"></div>
+        <div class="catalog-more"><button class="button button-dark" type="button" id="load-more">Ver más</button></div>
       </section>
 
       <section class="how section-wrap" id="como-comprar">
@@ -106,7 +124,7 @@
 
     <footer class="footer">
       <div class="footer-top">
-        <a class="brand footer-brand" href="#home"><span class="brand-mark">c</span><span>cami<span class="brand-light">clothing</span></span></a>
+        <a class="brand footer-brand" href="#home" aria-label="Cami Clothing, inicio"><img src="-imagenes/logo.png" width="200px" /></a>
         <a class="back-top" href="#home">VOLVER ARRIBA <span>↑</span></a>
       </div>
       <div class="footer-directory">
@@ -129,24 +147,48 @@
         <span class="copyright">© CAMI CLOTHING</span>
       </div>
     </footer>
-    <div class="drawer-backdrop" id="drawer-backdrop"></div>
-    <aside class="cart-drawer" id="cart-drawer" aria-label="Carrito de compras" aria-hidden="true">
-      <div class="drawer-header">
-        <div><span class="eyebrow">
-          <span class="eyebrow-line"></span>TU SELECCIÓN</span><h2>Mi pedido <span class="cart-drawer-count">(0)</span></h2>
+  <!-- Detalle, selección de color y talle, y guía de medidas -->
+  <dialog class="product-dialog" id="product-dialog" aria-labelledby="detail-title">
+    <div class="dialog-shell">
+      <button class="dialog-close icon-button" type="button" data-close="product-dialog" aria-label="Cerrar detalle">×</button>
+      <div class="detail-layout">
+        <div class="detail-preview">
+          <img id="detail-image" alt="">
+          <div class="piece-controls" id="piece-controls" hidden>
+            <button class="icon-button" id="piece-prev" type="button" aria-label="Prenda anterior">←</button>
+            <span id="piece-count"></span>
+            <button class="icon-button" id="piece-next" type="button" aria-label="Prenda siguiente">→</button>
+          </div>
         </div>
-        <button class="drawer-close icon-button" aria-label="Cerrar carrito">×</button>
+        <div class="detail-info">
+          <h2 id="detail-title"></h2>
+          <p id="detail-type"></p>
+          <p class="detail-price" id="detail-price"></p>
+          <p id="detail-note" class="detail-note" hidden></p>
+          <fieldset><legend>Color</legend><div id="color-options" class="color-options"></div></fieldset>
+          <label class="size-label" for="size-select">Talle</label>
+          <select id="size-select"><option value="">Elegí un talle</option></select>
+          <details class="size-guide">
+            <summary>Ver guía de talles</summary>
+            <img id="guide-image" alt="Guía de medidas de la prenda" loading="lazy">
+            <p>Medidas orientativas. Confirmalas con la tienda antes de comprar.</p>
+          </details>
+          <p class="form-message" id="detail-message" role="status"></p>
+          <button class="button button-dark" id="add-to-cart" type="button">Agregar al carrito <span aria-hidden="true">＋</span></button>
+        </div>
       </div>
-      <div class="cart-items" id="cart-items"></div>
-      <div class="cart-empty" id="cart-empty"></h3></a></div>
-      <div class="cart-footer">
-        <div class="cart-subtotal">
-          <span>Subtotal estimado</span><b id="cart-subtotal">$0</b>
-        </div><small>El precio final se confirma al coordinar tu pedido.</small>
-        <button class="button button-dark checkout-button" id="checkout-button">Continuar por WhatsApp <span>↗</span>
-        </button>
-      </div>
-    </aside>
-    <div class="toast" role="status" aria-live="polite"></div>
-  </body>
+    </div>
+  </dialog>
+
+  <!-- Carrito de compras y envío por WhatsApp -->
+  <dialog class="cart-drawer" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="drawer-header"><div><span class="eyebrow"><span class="eyebrow-line"></span>TU SELECCIÓN</span><h2 id="cart-title">Mi pedido</h2></div>
+      <button class="drawer-close icon-button" type="button" data-close="cart-dialog" aria-label="Cerrar carrito">×</button></div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-footer"><div class="cart-subtotal" id="cart-subtotal"></div>
+      <small>El precio final se confirma al coordinar tu pedido.</small>
+      <button class="button button-dark checkout-button" id="checkout" type="button">Continuar por WhatsApp <span aria-hidden="true">↗</span></button></div>
+  </dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
 </html>

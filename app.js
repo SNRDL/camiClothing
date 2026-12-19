@@ -1,234 +1,523 @@
 /*
-  Para agregar un producto, copia este formato dentro de productData:
-  { name: "Remera nueva", type: "Remera clásica · Algodón", category: "Remeras", price: 25000, image: "-imagenes/remera-nueva.jpg" },
-  id y alt son opcionales y se generan automáticamente. La ruta es relativa a index.html.
+  Interacciones de Cami Clothing.
+  Las fichas editables del catálogo están en catalogo.js.
 */
-const productData = [
-  { id: "buzo-soft-14", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-1.jpeg",},  
-  { id: "buzo-soft-14", name: "Buzo Soft", type: "Classic · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-2.jpeg",},  
-  { id: "buzo-soft-15", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-5.jpeg",},
-  { id: "buzo-soft-17", name: "Buzo Soft", type: "Classic · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-4.jpeg",},
-  { id: "buzo-soft-12", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-7.jpeg",},
-  { id: "buzo-soft-14", name: "Buzo Soft", type: "Classic · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-6.jpeg",},
-  { id: "buzo-soft-15", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-8.jpeg",},
-  { id: "buzo-soft-17", name: "Buzo Soft", type: "Classic · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-11.jpeg",},
-  { id: "buzo-soft-12", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-10.jpeg",},
-  { id: "buzo-soft-14", name: "Buzo Soft", type: "Classic · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-12.jpeg",},
-  { id: "buzo-soft-15", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-14.jpeg",},
-  { id: "buzo-soft-17", name: "Buzo Soft", type: "Classic · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-17.jpeg",},
-  { id: "buzo-soft-12", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-9.jpeg",},
-  { id: "buzo-soft-14", name: "Buzo Soft", type: "Oversize · Algodón", category: "Remeras", price: 15000, image: "-imagenes/img-15.jpeg",},  
-];
+(() => {
+  "use strict";
 
-const usedProductIds = new Set();
-const slugify = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const products = productData.map((product, index) => {
-  const baseId = product.id || slugify(product.name) || `producto-${index + 1}`;
-  let id = baseId;
-  let suffix = 2;
-  while (usedProductIds.has(id)) id = `${baseId}-${suffix++}`;
-  usedProductIds.add(id);
-  return { ...product, id, alt: product.alt || product.name };
-});
+  // Configuración general y formato de precios
+  const productos = window.CAMI_CATALOGO || [];
+  const numeroWhatsApp = "5491122905935";
+  const talles = ["XS", "S", "M", "L", "XL", "XXL"];
+  const nombresCorte = { clasica: "Clásica", oversize: "Oversize", entallada: "Entallada" };
+  const moneda = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const porId = id => productos.find(producto => producto.id === id);
+  const precioTexto = precio => Number.isFinite(precio) ? moneda.format(precio) : "";
+  const whatsapp = mensaje => "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(mensaje);
+  const escapar = texto => String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[caracter]);
+  const tipos = pieza => nombresCorte[pieza.corte] || "Clásica";
+  const colores = pieza => {
+    const opciones = [{ color: pieza.color, imagen: pieza.imagen }, ...(pieza.variantes || [])];
+    const unicos = new Map();
+    opciones.forEach(opcion => {
+      if (!opcion?.color || !opcion.imagen) return;
+      const clave = opcion.color.trim().toLowerCase();
+      if (!unicos.has(clave)) unicos.set(clave, opcion);
+    });
+    const prioridad = color => {
+      const nombre = color.trim().toLowerCase();
+      return nombre === "negro" ? 0 : nombre === "blanco" ? 1 : 2;
+    };
+    return [...unicos.values()].sort((a, b) => prioridad(a.color) - prioridad(b.color));
+  };
+  const colorInicial = pieza => colores(pieza).find(opcion => opcion.color === pieza.color)?.color ||
+    colores(pieza)[0]?.color || pieza.color;
 
-// Escribir el número con código de país, sin +, espacios ni guiones.
-const WHATSAPP_NUMBER = "5491122905935";
-const money = value => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(value);
-const photo = (src, width = 700) => {
-  if (/^https?:\/\//i.test(src)) return src;
-  if (src.startsWith("photo-")) return `https://images.unsplash.com/${src}?auto=format&fit=crop&w=${width}&q=82`;
-  return src.replace(/\\/g, "/").replace(/^\.\//, "");
-};
+  // Una ruta ausente muestra su propio aviso y nunca la foto de otro color.
+  const marcadorFoto = texto => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">' +
+    '<rect width="400" height="500" fill="#e6e6e4"/>' +
+    '<path d="M154 162l-29 18-24 43 36 22 14-22v77h98v-77l14 22 36-22-24-43-29-18q-46 29-92 0z" fill="none" stroke="#858583" stroke-width="5" stroke-linejoin="round"/>' +
+    '<text x="200" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" fill="#565654">' + texto + '</text></svg>'
+  );
+  const fotoCargando = marcadorFoto("Cargando foto");
+  const fotoPendiente = marcadorFoto("Foto pendiente");
+  const solicitudesFoto = new WeakMap();
+  const cargarFoto = (ruta, alCargar, alFallar) => {
+    if (!ruta) { alFallar(); return; }
+    const recurso = new Image();
+    recurso.onload = alCargar;
+    recurso.onerror = alFallar;
+    recurso.src = ruta;
+  };
+  const mostrarFoto = (imagen, ruta, descripcion, alFallar = () => {}) => {
+    const solicitud = {};
+    solicitudesFoto.set(imagen, solicitud);
+    const vigente = () => solicitudesFoto.get(imagen) === solicitud;
+    const pendiente = () => {
+      if (!vigente()) return;
+      imagen.onerror = null;
+      imagen.src = fotoPendiente;
+      imagen.alt = descripcion ? "Foto pendiente" : "";
+      alFallar();
+    };
+    imagen.onerror = null;
+    imagen.src = fotoCargando;
+    imagen.alt = descripcion ? "Cargando foto" : "";
+    cargarFoto(ruta, () => {
+      if (!vigente()) return;
+      imagen.onerror = pendiente;
+      imagen.src = ruta;
+      imagen.alt = descripcion;
+    }, pendiente);
+  };
 
-const productMarkup = product => `
-  <article class="product-card" data-product-id="${product.id}">
-    <div class="product-image">
-      <img src="${photo(product.image)}" alt="${product.alt}" loading="lazy">
-      
-    </div>
-    <div class="product-info">
-      <div class="product-info-top">
-        <h3>${product.name}</h3>
-        <span class="product-price">${money(product.price)}</span>
-      </div>
-      <p class="product-type">${product.type}</p>
-
-      <button type="button" class="product-buy" data-add="${product.id}">Sumar al pedido <span>＋</span></button>
-    </div>
-  </article>`;
-
-const catalogGrid = document.querySelector("#catalog-grid");
-const renderCatalog = category => {
-  if (!catalogGrid) return;
-  const visible = !category || category === "Todos" ? products : products.filter(product => product.category === category);
-  catalogGrid.innerHTML = visible.map(productMarkup).join("");
-  const productTotal = document.querySelector(".product-total");
-  if (productTotal) productTotal.textContent = `${String(visible.length).padStart(2, "0")} PRENDAS`;
-};
-renderCatalog("Todos");
-
-document.querySelectorAll(".filter-button").forEach(button => button.addEventListener("click", () => {
-  document.querySelectorAll(".filter-button").forEach(item => item.classList.toggle("selected", item === button));
-  renderCatalog(button.dataset.filter);
-}));
-
-// El carrusel usa las fotos de la carpeta -imagenes y avanza solo cada tres segundos.
-const slides = [
-  { image: "-imagenes/hero-image-2.png", alt: "Estilo urbano y prendas con personalidad", title: "Vestite de<br>eso que te<br><em>hace única.</em>", description: "Colores, ideas y diseños que hablan de vos. Empezá por elegir tu prenda favorita." },
-  { image: "-imagenes/hero-image.png", alt: "Remera blanca de algodón con diseño minimalista", title: "Lo que<br>imaginás,<br><em>te lo ponés.</em>", description: "Prendas para llevar un poco de vos a donde vayas. Elegí tu favorita o creá algo único." },
-  { image: "-imagenes/hero-image-2.png", alt: "Estilo urbano y prendas con personalidad", title: "Vestite de<br>eso que te<br><em>hace única.</em>", description: "Colores, ideas y diseños que hablan de vos. Empezá por elegir tu prenda favorita." },
-];
-let slideIndex = 0;
-let carouselTimer;
-const heroImage = document.querySelector("#hero-image");
-const showSlide = index => {
-  if (!slides.length) return;
-  slideIndex = (index + slides.length) % slides.length;
-  const slide = slides[slideIndex];
-  const title = document.querySelector("#hero-title");
-  const description = document.querySelector("#hero-description");
-  if (heroImage) {
-    heroImage.style.opacity = "0.35";
-    window.setTimeout(() => {
-      heroImage.src = photo(slide.image, 1500);
-      heroImage.alt = slide.alt;
-      heroImage.style.opacity = "1";
-    }, 120);
-  }
-  if (title) title.innerHTML = slide.title;
-  if (description) description.textContent = slide.description;
-};
-const startCarousel = () => {
-  window.clearInterval(carouselTimer);
-  if (slides.length > 1) carouselTimer = window.setInterval(() => showSlide(slideIndex + 1), 3000);
-};
-showSlide(0);
-startCarousel();
-
-const loadCart = () => {
-  try {
-    const stored = JSON.parse(window.localStorage.getItem("cami-cart") || "[]");
-    if (!Array.isArray(stored)) return [];
-    return stored.filter(item => item && products.some(product => product.id === item.id) && Number.isInteger(item.qty) && item.qty > 0)
-      .map(item => ({ ...item, size: item.size || "" }));
-  } catch {
-    return [];
-  }
-};
-let cart = loadCart();
-const saveCart = () => {
-  try { window.localStorage.setItem("cami-cart", JSON.stringify(cart)); } catch { /* El carrito sigue activo durante esta sesión. */ }
-};
-const drawer = document.querySelector("#cart-drawer");
-const setDrawer = open => {
-  document.body.classList.toggle("drawer-open", open);
-  document.body.classList.toggle("no-scroll", open || document.body.classList.contains("mobile-nav-open"));
-  if (drawer) drawer.setAttribute("aria-hidden", String(!open));
-};
-const refreshCart = () => {
-  cart = cart.filter(item => products.some(product => product.id === item.id) && Number.isInteger(item.qty) && item.qty > 0);
-  const productFor = id => products.find(product => product.id === id);
-  const count = cart.reduce((sum, item) => sum + item.qty, 0);
-  const total = cart.reduce((sum, item) => sum + productFor(item.id).price * item.qty, 0);
-  document.querySelectorAll(".cart-count").forEach(el => el.textContent = count);
-  const drawerCount = document.querySelector(".cart-drawer-count");
-  const subtotal = document.querySelector("#cart-subtotal");
-  const checkout = document.querySelector("#checkout-button");
-  const empty = document.querySelector("#cart-empty");
-  const items = document.querySelector("#cart-items");
-  if (drawerCount) drawerCount.textContent = `(${count})`;
-  if (subtotal) subtotal.textContent = money(total);
-  if (checkout) checkout.disabled = !count;
-  if (empty) empty.hidden = !!count;
-  if (items) items.innerHTML = cart.map(item => {
-    const product = productFor(item.id);
-    const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
-    return `<article class="cart-line"><img src="${photo(product.image, 220)}" alt=""><div><h3>${product.name}</h3><p>${product.type}</p><select class="cart-size" data-size="${item.id}" aria-label="Talle de ${product.name}"><option value="" ${!item.size ? "selected" : ""}>Selecciona el talle</option>${sizes.map(size => `<option value="${size}" ${item.size === size ? "selected" : ""}>${size}</option>`).join("")}</select><div class="quantity-control"><button type="button" data-qty="${item.id}" data-change="-1" aria-label="Quitar una unidad">−</button><span>${item.qty}</span><button type="button" data-qty="${item.id}" data-change="1" aria-label="Agregar una unidad">＋</button></div><button type="button" class="remove-item" data-remove="${item.id}">Quitar</button></div><span class="cart-line-price">${money(product.price * item.qty)}</span></article>`;
-  }).join("");
-  saveCart();
-};
-refreshCart();
-
-let toastTimer;
-const toast = message => {
-  const el = document.querySelector(".toast");
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add("show");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el.classList.remove("show"), 1900);
-};
-const productFor = id => products.find(product => product.id === id);
-document.addEventListener("click", event => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const add = target.closest("[data-add]");
-  if (add) {
-    const product = productFor(add.dataset.add);
-    if (!product) return;
-    const item = cart.find(entry => entry.id === product.id);
-    if (item) item.qty += 1;
-    else cart.push({ id: product.id, qty: 1, size: "" });
-    refreshCart();
-    setDrawer(true);
-    toast("Prenda agregada a tu pedido");
-    return;
-  }
-  const quantity = target.closest("[data-qty]");
-  if (quantity) {
-    const item = cart.find(entry => entry.id === quantity.dataset.qty);
-    if (!item) return;
-    item.qty += Number(quantity.dataset.change);
-    if (item.qty <= 0) cart = cart.filter(entry => entry.id !== item.id);
-    refreshCart();
-    return;
-  }
-  const remove = target.closest("[data-remove]");
-  if (remove) {
-    cart = cart.filter(item => item.id !== remove.dataset.remove);
-    refreshCart();
-  }
-});
-document.addEventListener("change", event => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const sizeSelect = target.closest("[data-size]");
-  if (!sizeSelect) return;
-  const item = cart.find(entry => entry.id === sizeSelect.dataset.size);
-  if (item) { item.size = sizeSelect.value; saveCart(); }
-});
-
-document.querySelector(".cart-trigger")?.addEventListener("click", () => setDrawer(true));
-document.querySelector(".drawer-close")?.addEventListener("click", () => setDrawer(false));
-document.querySelector("#drawer-backdrop")?.addEventListener("click", () => setDrawer(false));
-document.querySelector(".close-cart-link")?.addEventListener("click", () => setDrawer(false));
-document.querySelector("#checkout-button")?.addEventListener("click", () => {
-  if (!cart.length) return;
-  const lines = cart.map(item => {
-    const product = productFor(item.id);
-    return `• ${item.qty} × ${product.name} — talle ${item.size || "a coordinar"} (${money(product.price * item.qty)})`;
+  // Enlaces de contacto del encabezado, menú y personalización
+  $$("[data-contact]").forEach(enlace => {
+    enlace.href = whatsapp("Hola buenas, queria consultar...");
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
   });
-  const subtotal = cart.reduce((sum, item) => sum + productFor(item.id).price * item.qty, 0);
-  const message = `¡Hola! Quiero consultar por este pedido de Cami Clothing:\n${lines.join("\n")}\n\nSubtotal estimado: ${money(subtotal)}\n\nIdea para personalizar (si corresponde): [completar]\nQuisiera coordinar disponibilidad, pago y entrega.`;
-  const recipient = WHATSAPP_NUMBER ? `${WHATSAPP_NUMBER}?` : "?";
-  window.open(`https://wa.me/${recipient}text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-});
 
-const menuToggle = document.querySelector(".menu-toggle");
-const closeMenu = () => {
-  document.body.classList.remove("mobile-nav-open");
-  document.body.classList.toggle("no-scroll", document.body.classList.contains("drawer-open"));
-  if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
-};
-menuToggle?.addEventListener("click", () => {
-  const open = !document.body.classList.contains("mobile-nav-open");
-  document.body.classList.toggle("mobile-nav-open", open);
-  document.body.classList.toggle("no-scroll", open || document.body.classList.contains("drawer-open"));
-  menuToggle.setAttribute("aria-expanded", String(open));
-});
-document.querySelector(".mobile-close")?.addEventListener("click", closeMenu);
-document.querySelector(".mobile-nav-backdrop")?.addEventListener("click", closeMenu);
-document.querySelectorAll(".mobile-nav a").forEach(link => link.addEventListener("click", closeMenu));
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") { setDrawer(false); closeMenu(); }
-});
+  // Carrusel de presentación original
+  const slides = [
+    { image: "-imagenes/hero-image-2.png", alt: "Estilo urbano y prendas con personalidad", title: "Vestite de<br>eso que te<br><em>hace única.</em>", description: "Colores, ideas y diseños que hablan de vos. Empezá por elegir tu prenda favorita." },
+    { image: "-imagenes/hero-image.png", alt: "Remera blanca de algodón con diseño minimalista", title: "Lo que<br>imaginás,<br><em>te lo ponés.</em>", description: "Prendas para llevar un poco de vos a donde vayas. Elegí tu favorita o creá algo único." }
+  ];
+  let slideIndex = 0;
+  let carouselTimer;
+  const heroImage = $("#hero-image");
+  const showSlide = index => {
+    slideIndex = (index + slides.length) % slides.length;
+    const slide = slides[slideIndex];
+    if (heroImage) {
+      heroImage.style.opacity = "0.35";
+      window.setTimeout(() => { heroImage.src = slide.image; heroImage.alt = slide.alt; heroImage.style.opacity = "1"; }, 120);
+    }
+    $("#hero-title").innerHTML = slide.title;
+    $("#hero-description").textContent = slide.description;
+  };
+  const startCarousel = () => {
+    window.clearInterval(carouselTimer);
+    if (!document.hidden) carouselTimer = window.setInterval(() => showSlide(slideIndex + 1), 3000);
+  };
+  showSlide(0);
+  startCarousel();
+  document.addEventListener("visibilitychange", startCarousel);
+
+  // Menú móvil, abierto desde la izquierda
+  const menu = $(".menu-toggle");
+  const navMovil = $(".mobile-nav");
+  const fondoMenu = $(".mobile-nav-backdrop");
+  const abrirMenu = () => {
+    navMovil.inert = false;
+    document.body.classList.add("mobile-nav-open", "no-scroll");
+    menu.setAttribute("aria-expanded", "true");
+    menu.setAttribute("aria-label", "Cerrar menú");
+    menu.focus();
+  };
+  const cerrarMenu = (devolverFoco = true) => {
+    const estabaAbierto = !navMovil.inert;
+    navMovil.inert = true;
+    document.body.classList.remove("mobile-nav-open", "no-scroll");
+    menu.setAttribute("aria-expanded", "false");
+    menu.setAttribute("aria-label", "Abrir menú");
+    if (estabaAbierto && devolverFoco) menu.focus();
+  };
+  menu.addEventListener("click", () => navMovil.inert ? abrirMenu() : cerrarMenu());
+  fondoMenu.addEventListener("click", () => cerrarMenu());
+  navMovil.querySelectorAll("a").forEach(enlace => enlace.addEventListener("click", () => cerrarMenu(false)));
+  document.addEventListener("keydown", evento => {
+    if (evento.key === "Escape" && !navMovil.inert) cerrarMenu();
+  });
+  window.matchMedia("(min-width: 701px)").addEventListener("change", evento => { if (evento.matches) cerrarMenu(false); });
+
+  // Tarjetas del catálogo y del carrusel, con los estilos originales
+  const tarjeta = (producto, esClon = false) => {
+    const tipo = producto.grupo === "compartida" ? "Prendas compartidas" : "Remera " + tipos(producto.piezas[0]).toLowerCase() + " · Algodón";
+    const accesibilidadClon = esClon ? ' aria-hidden="true"' : "";
+    const focoClon = esClon ? ' tabindex="-1"' : "";
+    return '<article class="product-card"' + accesibilidadClon + '>' +
+      '<button type="button" class="product-image" data-open="' + escapar(producto.id) + '" aria-label="Ver ' + escapar(producto.nombre) + '"' + focoClon + '>' +
+      '<img src="' + escapar(producto.imagen) + '" alt="' + escapar(producto.nombre) + '" loading="lazy"></button>' +
+      '<div class="product-info"><div class="product-info-top"><h3>' + escapar(producto.nombre) + '</h3>' +
+      '<span class="product-price">' + precioTexto(producto.precio) + '</span></div><p class="product-type">' + escapar(tipo) + '</p>' +
+      '<button type="button" class="product-buy" data-open="' + escapar(producto.id) + '"' + focoClon + '>Sumar al pedido <span aria-hidden="true">＋</span></button></div></article>';
+  };
+
+  // Carrusel infinito con diez destacados, avance automático y flechas
+  const rail = $("#featured-rail");
+  const anteriorDestacado = $("#featured-prev");
+  const siguienteDestacado = $("#featured-next");
+  const productosDestacados = productos.filter(producto => producto.destacado).slice(0, 10);
+  const cantidadDestacados = productosDestacados.length;
+  const inicioOriginales = cantidadDestacados;
+  const tarjetasOriginales = productosDestacados.map(producto => tarjeta(producto)).join("");
+  // Las copias ocultas para teclado y lectores de pantalla cierran el ciclo sin saltos visibles.
+  const tarjetasClon = productosDestacados.map(producto => tarjeta(producto, true)).join("");
+  rail.innerHTML = tarjetasClon + tarjetasOriginales + tarjetasClon;
+  const tarjetasDestacadas = [...rail.querySelectorAll(".product-card")];
+
+  const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let destinos = [];
+  let indiceDestacado = 0;
+  let desplazando = false;
+  let finDesplazamiento;
+  let relojDestacados;
+  let centroVisualActivo = -1;
+
+  const destinoCercano = () => destinos.reduce((cercano, destino, indice) =>
+    Math.abs(destino - rail.scrollLeft) < Math.abs(destinos[cercano] - rail.scrollLeft) ? indice : cercano, 0);
+  const actualizarCentroVisual = indice => {
+    if (indice === centroVisualActivo) return;
+    tarjetasDestacadas.forEach((tarjetaActual, posicion) => {
+      tarjetaActual.classList.toggle("is-center", posicion === indice);
+    });
+    centroVisualActivo = indice;
+  };
+  const normalizarIndice = indice => inicioOriginales +
+    ((indice - inicioOriginales) % cantidadDestacados + cantidadDestacados) % cantidadDestacados;
+
+  const calcularDestinos = () => {
+    if (!tarjetasDestacadas.length) return;
+    const limite = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const borde = rail.getBoundingClientRect().left;
+    destinos = tarjetasDestacadas.map(tarjetaActual => {
+      const rectangulo = tarjetaActual.getBoundingClientRect();
+      const centro = rectangulo.left - borde + rail.scrollLeft + rectangulo.width / 2;
+      return Math.min(limite, Math.max(0, centro - rail.clientWidth / 2));
+    });
+    window.clearTimeout(finDesplazamiento);
+    desplazando = false;
+    if (destinos.length && rail.dataset.iniciado !== "true") {
+      const columnas = Number.parseInt(getComputedStyle(rail.parentElement).getPropertyValue("--featured-columns"), 10) || 5;
+      indiceDestacado = inicioOriginales + Math.min(cantidadDestacados - 1, Math.round((columnas - 1) / 2));
+      rail.dataset.iniciado = "true";
+    } else {
+      indiceDestacado = normalizarIndice(indiceDestacado);
+    }
+    rail.scrollLeft = destinos[indiceDestacado];
+    actualizarCentroVisual(indiceDestacado);
+    anteriorDestacado.disabled = siguienteDestacado.disabled = destinos.length < 2;
+  };
+
+  const moverDestacados = direccion => {
+    if (cantidadDestacados < 2 || destinos.length < 2) return;
+    const indiceActual = normalizarIndice(indiceDestacado);
+    if (indiceActual !== indiceDestacado) rail.scrollLeft = destinos[indiceActual];
+    const siguiente = indiceActual + direccion;
+    indiceDestacado = siguiente;
+    desplazando = true;
+    rail.scrollTo({ left: destinos[siguiente], behavior: movimientoReducido.matches ? "auto" : "smooth" });
+    if (movimientoReducido.matches) actualizarCentroVisual(siguiente);
+    window.clearTimeout(finDesplazamiento);
+    finDesplazamiento = window.setTimeout(() => {
+      desplazando = false;
+      const indiceNormalizado = normalizarIndice(siguiente);
+      if (indiceNormalizado !== siguiente) {
+        rail.scrollTo({ left: destinos[indiceNormalizado], behavior: "auto" });
+      }
+      indiceDestacado = indiceNormalizado;
+      actualizarCentroVisual(indiceNormalizado);
+    }, 850);
+  };
+
+  const iniciarDestacados = () => {
+    window.clearInterval(relojDestacados);
+    if (document.hidden || destinos.length < 2) return;
+    relojDestacados = window.setInterval(() => {
+      if (document.querySelector("dialog[open]") || rail.contains(document.activeElement)) return;
+      moverDestacados(1);
+    }, 3000);
+  };
+  const moverConFlecha = direccion => {
+    moverDestacados(direccion);
+    iniciarDestacados();
+  };
+  const permitirDesplazamientoManual = () => {
+    window.clearTimeout(finDesplazamiento);
+    desplazando = false;
+    indiceDestacado = destinoCercano();
+  };
+  anteriorDestacado.addEventListener("click", () => moverConFlecha(-1));
+  siguienteDestacado.addEventListener("click", () => moverConFlecha(1));
+  rail.addEventListener("scroll", () => {
+    const indice = destinoCercano();
+    actualizarCentroVisual(indice);
+    if (!desplazando) indiceDestacado = indice;
+  }, { passive: true });
+  rail.addEventListener("pointerdown", permitirDesplazamientoManual, { passive: true });
+  rail.addEventListener("wheel", () => {
+    permitirDesplazamientoManual();
+    iniciarDestacados();
+  }, { passive: true });
+  rail.addEventListener("pointerleave", iniciarDestacados);
+  rail.addEventListener("focusout", iniciarDestacados);
+  document.querySelectorAll("dialog").forEach(dialogo => dialogo.addEventListener("close", iniciarDestacados));
+  document.addEventListener("visibilitychange", iniciarDestacados);
+  window.addEventListener("resize", () => {
+    calcularDestinos();
+    iniciarDestacados();
+  });
+  calcularDestinos();
+  iniciarDestacados();
+
+  // En móvil se muestran cuatro prendas por página y en pantallas mayores, ocho.
+  let grupoActual = "normal";
+  const vistaMovil = window.matchMedia("(max-width: 700px)");
+  let cantidadPorPagina = vistaMovil.matches ? 4 : 8;
+  let cantidadVisible = cantidadPorPagina;
+  const grilla = $("#catalog-grid");
+  const mas = $("#load-more");
+  const dibujarCatalogo = () => {
+    const filtrados = productos.filter(producto => producto.grupo === grupoActual);
+    grilla.innerHTML = filtrados.slice(0, cantidadVisible).map(tarjeta).join("");
+    mas.hidden = cantidadVisible >= filtrados.length;
+  };
+  $$(".filter-button").forEach(boton => boton.addEventListener("click", () => {
+    grupoActual = boton.dataset.group;
+    cantidadVisible = cantidadPorPagina;
+    $$(".filter-button").forEach(filtro => {
+      const elegido = filtro === boton;
+      filtro.classList.toggle("selected", elegido);
+      filtro.setAttribute("aria-pressed", String(elegido));
+    });
+    dibujarCatalogo();
+  }));
+  mas.addEventListener("click", () => {
+    cantidadVisible += cantidadPorPagina;
+    dibujarCatalogo();
+    if (mas.hidden) grilla.querySelector(".product-card:last-child .product-image")?.focus({ preventScroll: true });
+  });
+  vistaMovil.addEventListener("change", evento => {
+    cantidadPorPagina = evento.matches ? 4 : 8;
+    cantidadVisible = cantidadPorPagina;
+    dibujarCatalogo();
+  });
+  dibujarCatalogo();
+
+  // Detalle del producto, vista individual, colores y guía de talles
+  const detalle = $("#product-dialog");
+  const selectorTalle = $("#size-select");
+  let ficha = null;
+  let piezaActual = 0;
+  let elecciones = [];
+  const dibujarDetalle = () => {
+    if (!ficha) return;
+    const pieza = ficha.piezas[piezaActual];
+    const seleccion = elecciones[piezaActual];
+    const variante = colores(pieza).find(opcion => opcion.color === seleccion.color);
+    $("#detail-title").textContent = ficha.nombre;
+    $("#detail-type").textContent = (ficha.grupo === "compartida" ? "Compartidas · " : "") + "Remera " + tipos(pieza).toLowerCase();
+    $("#detail-price").textContent = precioTexto(ficha.precio);
+    const nota = $("#detail-note");
+    nota.hidden = ficha.piezas.length < 2;
+    nota.textContent = ficha.grupo === "compartida"
+      ? "El pedido incluye todas las prendas. Elegí el talle de cada una."
+      : "Usá las flechas para elegir una prenda.";
+
+    mostrarFoto($("#detail-image"), variante?.imagen, ficha.nombre + " en " + seleccion.color);
+    $("#piece-controls").hidden = ficha.piezas.length < 2;
+    $("#piece-count").textContent = (piezaActual + 1) + " de " + ficha.piezas.length + " · " + pieza.nombre;
+    $("#color-options").innerHTML = colores(pieza).map(opcion =>
+      '<button type="button" class="color-choice" data-color="' + escapar(opcion.color) + '" aria-pressed="' +
+      String(opcion.color === seleccion.color) + '">' + escapar(opcion.color) + '</button>'
+    ).join("");
+    selectorTalle.innerHTML = '<option value="">Elegí un talle</option>' +
+      talles.map(talle => '<option value="' + talle + '">' + talle + '</option>').join("");
+    selectorTalle.value = seleccion.talle;
+    $("#guide-image").src = pieza.guia || ficha.guia || "-imagenes/-guias-talles/" + pieza.corte + ".svg";
+    $("#guide-image").alt = "Guía de talles " + tipos(pieza);
+    $("#detail-message").textContent = "";
+  };
+  const abrirDetalle = id => {
+    ficha = porId(id);
+    if (!ficha || !ficha.piezas.length) return;
+    piezaActual = 0;
+    elecciones = ficha.piezas.map(pieza => ({ color: colorInicial(pieza), talle: "" }));
+    $(".size-guide").open = false;
+    dibujarDetalle();
+    detalle.showModal();
+  };
+  const moverPieza = direccion => {
+    if (!ficha) return;
+    piezaActual = (piezaActual + direccion + ficha.piezas.length) % ficha.piezas.length;
+    dibujarDetalle();
+  };
+  $("#piece-prev").addEventListener("click", () => moverPieza(-1));
+  $("#piece-next").addEventListener("click", () => moverPieza(1));
+  $("#color-options").addEventListener("click", evento => {
+    const boton = evento.target.closest("[data-color]");
+    if (!boton || !ficha) return;
+    elecciones[piezaActual].color = boton.dataset.color;
+    dibujarDetalle();
+    $$("#color-options button").find(item => item.dataset.color === boton.dataset.color)?.focus();
+  });
+  selectorTalle.addEventListener("change", () => {
+    if (ficha) elecciones[piezaActual].talle = selectorTalle.value;
+  });
+
+  // Carrito guardado localmente y migración de pedidos anteriores
+  const claveCarrito = "cami-cart";
+  const seleccionInicial = pieza => ({ color: pieza.color, talle: "" });
+  const normalizarCarrito = lista => {
+    if (!Array.isArray(lista)) return [];
+    return lista.flatMap(item => {
+      if (!item || !Number.isInteger(item.qty) || item.qty < 1) return [];
+      const id = window.CAMI_IDS_ANTERIORES?.[item.id] || item.id;
+      const producto = porId(id);
+      if (!producto) return [];
+      const indice = producto.grupo === "compartida" ? 0 :
+        (Number.isInteger(item.pieza) && producto.piezas[item.pieza] ? item.pieza : 0);
+      const piezas = producto.grupo === "compartida" ? producto.piezas : [producto.piezas[indice]];
+      const selecciones = piezas.map((pieza, i) => {
+        const anterior = item.selecciones?.[i] || {};
+        const color = colores(pieza).some(opcion => opcion.color === anterior.color) ? anterior.color : pieza.color;
+        const talle = talles.includes(anterior.talle || item.size) ? (anterior.talle || item.size) : "";
+        return { color, talle };
+      });
+      return [{ id, pieza: indice, selecciones, qty: Math.min(item.qty, 99) }];
+    });
+  };
+  const cargarCarrito = () => {
+    try { return normalizarCarrito(JSON.parse(localStorage.getItem(claveCarrito) || "[]")); }
+    catch { return []; }
+  };
+  let carrito = cargarCarrito();
+  const guardarCarrito = () => {
+    try { localStorage.setItem(claveCarrito, JSON.stringify(carrito)); }
+    catch { /* El pedido sigue disponible durante esta sesión. */ }
+  };
+  const piezasDelItem = item => {
+    const producto = porId(item.id);
+    return producto.grupo === "compartida" ? producto.piezas : [producto.piezas[item.pieza]];
+  };
+  const identidad = item => JSON.stringify([item.id, item.pieza, item.selecciones]);
+  const unidades = () => carrito.reduce((total, item) => total + item.qty, 0);
+  const subtotal = () => carrito.reduce((total, item) => total + (porId(item.id).precio || 0) * item.qty, 0);
+  const tienePrecioPendiente = () => carrito.some(item => !Number.isFinite(porId(item.id).precio));
+  const dialogoCarrito = $("#cart-dialog");
+  const dibujarCarrito = () => {
+    $(".cart-count").textContent = unidades();
+    $(".cart-trigger").setAttribute("aria-label", "Abrir carrito, " + unidades() + " unidades");
+    const contenedor = $("#cart-items");
+    if (!carrito.length) {
+      contenedor.innerHTML = '<p class="empty-cart">Tu carrito está vacío.</p>';
+    } else {
+      contenedor.innerHTML = carrito.map((item, indice) => {
+        const producto = porId(item.id);
+        const piezas = piezasDelItem(item);
+        const opcionesTalle = piezas.map((pieza, i) =>
+          '<label class="cart-size">' + escapar(pieza.nombre) +
+          '<select data-cart-size="' + indice + '" data-piece="' + i + '">' +
+          '<option value="">A coordinar</option>' + talles.map(talle =>
+            '<option value="' + talle + '"' + (item.selecciones[i].talle === talle ? " selected" : "") + '>' + talle + '</option>'
+          ).join("") + '</select></label>'
+        ).join("");
+        return '<article class="cart-line"><img data-cart-photo="' + indice + '" alt="">' +
+          '<div><h3>' + escapar(producto.nombre) + '</h3>' +
+          '<p>' + item.selecciones.map(s => escapar(s.color)).join(" / ") + '</p>' +
+          '<p class="cart-photo-status" hidden>Foto pendiente</p>' +
+          opcionesTalle + '<div class="quantity-control">' +
+          '<button type="button" data-qty="' + indice + '" data-change="-1" aria-label="Quitar una unidad">−</button>' +
+          '<span>' + item.qty + '</span><button type="button" data-qty="' + indice + '" data-change="1" aria-label="Agregar una unidad">＋</button></div>' +
+          '<button type="button" class="remove-item" data-remove="' + indice + '">Quitar</button></div>' +
+          '<strong class="line-price">' + precioTexto(Number.isFinite(producto.precio) ? producto.precio * item.qty : null) + '</strong></article>';
+      }).join("");
+    }
+    contenedor.querySelectorAll("[data-cart-photo]").forEach(imagen => {
+      const item = carrito[Number(imagen.dataset.cartPhoto)];
+      const opciones = piezasDelItem(item).map((pieza, i) =>
+        colores(pieza).find(opcion => opcion.color === item.selecciones[i].color));
+      const estado = imagen.closest(".cart-line").querySelector(".cart-photo-status");
+      const marcarPendiente = () => { estado.hidden = false; };
+      mostrarFoto(imagen, opciones[0]?.imagen, "", marcarPendiente);
+      opciones.slice(1).forEach(opcion => cargarFoto(opcion?.imagen, () => {}, marcarPendiente));
+    });
+    $("#cart-subtotal").textContent = carrito.length
+      ? "Subtotal estimado: " + moneda.format(subtotal()) + (tienePrecioPendiente() ? " + precios a consultar" : "")
+      : "Subtotal estimado: " + moneda.format(0);
+    $("#checkout").disabled = !carrito.length;
+    guardarCarrito();
+  };
+  const abrirCarrito = () => {
+    dibujarCarrito();
+    if (!dialogoCarrito.open) dialogoCarrito.showModal();
+  };
+  $("#add-to-cart").addEventListener("click", () => {
+    if (!ficha) return;
+    const indices = ficha.grupo === "compartida" ? ficha.piezas.map((_, i) => i) : [piezaActual];
+    const faltante = indices.find(i => !elecciones[i].talle);
+    if (faltante !== undefined) {
+      piezaActual = faltante;
+      dibujarDetalle();
+      $("#detail-message").textContent = "Elegí un talle para esta prenda.";
+      selectorTalle.focus();
+      return;
+    }
+    const item = {
+      id: ficha.id, pieza: ficha.grupo === "compartida" ? 0 : piezaActual,
+      selecciones: indices.map(i => ({ ...elecciones[i] })), qty: 1
+    };
+    const existente = carrito.find(entrada => identidad(entrada) === identidad(item));
+    if (existente) existente.qty = Math.min(99, existente.qty + 1);
+    else carrito.push(item);
+    detalle.close();
+    abrirCarrito();
+  });
+  $(".cart-trigger").addEventListener("click", abrirCarrito);
+  $("#cart-items").addEventListener("click", evento => {
+    const cantidad = evento.target.closest("[data-qty]");
+    const quitar = evento.target.closest("[data-remove]");
+    if (cantidad) {
+      const indice = Number(cantidad.dataset.qty);
+      if (!carrito[indice]) return;
+      carrito[indice].qty = Math.min(99, carrito[indice].qty + Number(cantidad.dataset.change));
+      if (carrito[indice].qty < 1) carrito.splice(indice, 1);
+      dibujarCarrito();
+    } else if (quitar) {
+      carrito.splice(Number(quitar.dataset.remove), 1);
+      dibujarCarrito();
+    }
+  });
+  $("#cart-items").addEventListener("change", evento => {
+    const selector = evento.target.closest("[data-cart-size]");
+    if (!selector) return;
+    const item = carrito[Number(selector.dataset.cartSize)];
+    if (item?.selecciones[Number(selector.dataset.piece)]) {
+      item.selecciones[Number(selector.dataset.piece)].talle = selector.value;
+      guardarCarrito();
+    }
+  });
+  $("#checkout").addEventListener("click", () => {
+    if (!carrito.length) return;
+    const lineas = carrito.map(item => {
+      const producto = porId(item.id);
+      const detalles = item.selecciones.map(s => s.color + ", talle " + (s.talle || "a coordinar")).join(" / ");
+      return "• " + item.qty + " × " + producto.nombre + " (" + detalles + ") · " + precioTexto(producto.precio);
+    });
+    const mensaje = "¡Hola! Quiero consultar por este pedido de Cami Clothing:\n" + lineas.join("\n") +
+      "\n\nSubtotal estimado: " + moneda.format(subtotal()) + (tienePrecioPendiente() ? " + precios a consultar" : "") +
+      "\nQuisiera coordinar disponibilidad, pago y entrega.";
+    window.open(whatsapp(mensaje), "_blank", "noopener,noreferrer");
+  });
+
+  // Apertura de fichas y cierre de ventanas desde sus controles o el fondo
+  document.addEventListener("click", evento => {
+    const abrir = evento.target.closest("[data-open]");
+    const cerrar = evento.target.closest("[data-close]");
+    if (abrir) abrirDetalle(abrir.dataset.open);
+    if (cerrar) document.getElementById(cerrar.dataset.close)?.close();
+  });
+  [detalle, dialogoCarrito].forEach(dialogo => dialogo.addEventListener("click", evento => {
+    if (evento.target === dialogo) {
+      const rect = dialogo.getBoundingClientRect();
+      if (evento.clientX < rect.left || evento.clientX > rect.right || evento.clientY < rect.top || evento.clientY > rect.bottom) dialogo.close();
+    }
+  }));
+  dibujarCarrito();
+})();
