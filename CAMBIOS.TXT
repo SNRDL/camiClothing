@@ -1,0 +1,1 @@
+- Que los productos destacados no aparezcan para celular.
