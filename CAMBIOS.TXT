@@ -1,2 +1,0 @@
-- En el "hero" van las imagenes "hero-image","hero-image-2" y "hero-image-3".
-- Saca los "h1" y lo demás del primer carrousel, deja solo el boton. Este va a ir en el medio con "height: 75%" aprox.
