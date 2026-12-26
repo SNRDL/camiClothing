@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=7" />
-    <script src="catalogo.js?v=5" defer></script>
-    <script src="app.js?v=7" defer></script>
+    <link rel="stylesheet" href="styles.css?v=9" />
+    <script src="catalogo.js?v=6" defer></script>
+    <script src="app.js?v=10" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -35,10 +35,6 @@
 
     <main>
       <section class="hero" id="home" aria-label="Colección destacada">
-        <div class="hero-copy">
-          <div class="hero-text" aria-live="polite"><h1 id="hero-title">Lo que<br />imaginás,<br /><em>te lo ponés.</em></h1><p id="hero-description" class="hero-description">Prendas para llevar un poco de vos a donde vayas. Elegí tu favorita o creá algo único.</p></div>
-          <a class="button button-dark" href="#productos">Explorar prendas<span>↗</span></a>
-        </div>
         <div class="hero-visual"><div class="hero-image-wrap"><img id="hero-image" src="-imagenes/hero-image.png" alt="Remera blanca de algodón con diseño minimalista" /></div></div>
       </section>
 
@@ -53,14 +49,18 @@
       </section>
 
       <section class="catalog section-wrap" id="productos">
-        <div class="section-heading catalog-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span>CATÁLOGO</span><h2>Encontrá tu favorita<span class="accent-dot">.</span></h2></div></div>
+        <div class="section-heading catalog-heading"><div><span class="eyebrow"><span class="eyebrow-line">
+          
+        </span>CATÁLOGO</span><h2>Encontrá tu favorita<span class="accent-dot">.</span></h2></div></div>
         <!-- Tipo de prenda y carga del catálogo -->
-        <div class="catalog-toolbar"><div class="filter-list" role="group" aria-label="Tipo de prenda">
-          <button class="filter-button selected" type="button" data-group="normal" aria-pressed="true">Normales</button>
-          <button class="filter-button" type="button" data-group="compartida" aria-pressed="false">Compartidas</button>
-        </div></div>
+        
         <div class="catalog-grid" id="catalog-grid"></div>
         <div class="catalog-more"><button class="button button-dark" type="button" id="load-more">Ver más</button></div>
+      </section>
+
+      <section class="catalog section-wrap shared" id="prendas-compartidas" aria-labelledby="shared-title">
+        <div class="section-heading catalog-heading"><div><span class="eyebrow"><span class="eyebrow-line"></span>CATÁLOGO PARA COMPARTIR</span><h2 id="shared-title">Encontra tu doble<span class="accent-dot">.</span></h2></div></div>
+        <div class="catalog-grid" id="shared-grid"></div>
       </section>
 
       <section class="how section-wrap" id="como-comprar">

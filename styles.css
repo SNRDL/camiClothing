@@ -664,8 +664,8 @@ button {
 /* Catálogo y filtros */
 
 .catalog {
-  padding-top: 122px;
-  padding-bottom: 133px;
+  padding-top: 90px;
+  padding-bottom: 40px;
 }
 
 .catalog-heading {
@@ -1802,10 +1802,14 @@ img {
 .hero-copy {
   position: relative;
   z-index: 3;
-  height: 100%;
-  max-width: 760px;
+  height: 50%;
+  width: 100%;
+  max-width: none;
   padding: 58px 0 65px;
   color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hero-copy .eyebrow {
@@ -1833,6 +1837,9 @@ img {
 .hero-copy>.button-dark {
   background: #f1f1f0;
   color: #202020;
+  position: absolute;
+  bottom: -30%;
+  
 }
 
 .hero-copy>.button-dark:hover {
@@ -1918,7 +1925,7 @@ img {
 
   .hero-copy {
     display: flex;
-    height: 100%;
+    height: 75%;
     width: 100%;
     max-width: 100%;
     padding: 37px 0 62px;
@@ -2119,9 +2126,9 @@ img {
 }
 
 .featured-stage {
-  --featured-columns: 5;
+  --featured-columns: 3;
   --featured-gap: 15px;
-  --featured-card-width: calc(20% - 12px);
+  --featured-card-width: calc(33.333333% - 10px);
   position: relative;
 }
 
@@ -2441,7 +2448,7 @@ dialog.cart-drawer[open] {
   .featured-stage {
     --featured-columns: 3;
     --featured-gap: 12px;
-    --featured-card-width: calc(42% - 6px);
+    --featured-card-width: calc(33.333333% - 8px);
   }
 
   .featured-controls {

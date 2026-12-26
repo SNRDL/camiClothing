@@ -2,295 +2,250 @@
   CATÁLOGO DE CAMI CLOTHING
   Copiá una ficha y cambiá su id por uno único, nombre, grupo, precio e imagen.
   Las rutas parten de index.html. grupo admite "normal" o "compartida".
-  Un precio null muestra "Consultar precio". destacado: true suma la ficha al carrusel.
+  Un precio null muestra "Consultar precio".
   corte admite "clasica", "oversize" o "entallada" y elige una guía de referencia.
   Podés agregar guia: "-imagenes/mi-guia.svg" a una pieza para usar tu propia imagen.
   Cada pieza tiene su foto principal y puede incluir variantes de color.
-  Si falta una foto, guardala en -imagenes/-colores/{id}-{número de pieza}-negro.png
-  o -imagenes/-colores/{id}-{número de pieza}-blanco.png. La numeración empieza en 1.
-  También podés cambiar directamente la ruta de imagen en la variante correspondiente.
-  pendiente: true indica una ruta sugerida; al agregar la foto se mostrará automáticamente.
-  Ejemplo: -imagenes/-colores/normal-1-1-blanco.png para la primera pieza de normal-1.
+  Las vistas individuales y las variantes deben usar -imagenes/-prendas-normales
+  o -imagenes/-prendas-compartidas. Las variantes no deben apuntar a otra carpeta.
   En normales se elige una pieza. En compartidas se agregan todas al pedido.
 */
 window.CAMI_CATALOGO = [
   {
     id: "normal-1", nombre: "Shadow Cap - Billie Eilish", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-1.jpeg",
-    destacado: true,
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-1.jpeg",
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-1.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-1-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", color: "Negro", imagen: "-imagenes/-prendas-normales/img-1.jpeg" }
     ]
   },
 
   {
     id: "normal-2", nombre: "Silver Icon - Marilyn Monroe", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-2.jpeg",
-    destacado: true,
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-2.jpeg",
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-2.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-2-1-negro.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-2.jpeg" }
     ]
   },
 
   {
     id: "normal-5", nombre: "Michi Glitch", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-5.jpeg",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-5.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-5-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-5.jpeg" }
     ]
   },
 
   {
     id: "normal-4", nombre: "Fur Riot - Olivia Rodrigo", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-4.jpeg",
-    destacado: true,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-4.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-4-1-negro.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-4.jpeg" }
     ]
   },
 
   {
     id: "normal-6", nombre: "That’s What She Said - Michael Scott", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-6.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-6.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-6-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-6.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-6-blanco.jpeg" }] }
     ]
   },
 
   {
-    id: "normal-9", nombre: "Standard", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-9.jpeg",
-    destacado: false,
+    id: "normal-9", nombre: "Treat Your Girl Right", grupo: "normal",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-9.jpeg",
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-9.jpeg", variantes: [{"color":"Blanco","imagen":"-imagenes/-vistas-individuales/normal-20-2.png"}] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-9.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-9-blanco.jpeg" }] }
     ]
   },
 
   {
     id: "normal-11", nombre: "Pixel Cat", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-11.jpeg",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-11.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-11-1-negro.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-11.jpeg" }
     ]
   },
 
   {
     id: "normal-13", nombre: "I Love Hot Nerds", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-13.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-13.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-13-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-13.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-13-blanco.jpeg" }] }
     ]
   },
 
   {
     id: "normal-17", nombre: "Lip Split", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-17.jpeg",
-    destacado: true,
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-17.jpeg",
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-17.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-17-1-negro.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-17.jpeg" }
     ]
   },
 
   {
-    id: "normal-19", nombre: "Alas", grupo: "normal",
+    id: "normal-19", nombre: "Gotic Heaven", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-19.png",
-    destacado: true,
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-19.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-19-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-19.png" }
     ]
   },
-
   {
-    id: "normal-20", nombre: "Treat Your Girl Right", grupo: "normal",
-    precio: null, imagen: "-imagenes/-prendas-normales/img-20.png",
-    destacado: false,
-    piezas: [
-      { nombre: "Primera prenda", corte: "oversize", color: "Negro", imagen: "-imagenes/-vistas-individuales/normal-20-1.png", variantes: [{"color":"Blanco","imagen":"-imagenes/-vistas-individuales/normal-20-2.png"}] },
-      { nombre: "Segunda prenda", corte: "oversize", color: "Blanco", imagen: "-imagenes/-vistas-individuales/normal-20-2.png", variantes: [{"color":"Negro","imagen":"-imagenes/-vistas-individuales/normal-20-1.png"}] }
-    ]
-  },
-
-  {
-    id: "normal-21", nombre: "Retrato 21", grupo: "normal",
+    id: "normal-21", nombre: "Iconic", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-21.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-21.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-21-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-21.png" }
     ]
   },
 
   {
-    id: "normal-22", nombre: "Retrato 22", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-22.png",
-    destacado: true,
+    id: "normal-22", nombre: "Rihanna muse", grupo: "normal",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-22.png",
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-22.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-22-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-22.png" }
     ]
   },
 
   {
-    id: "normal-23", nombre: "Retrato 23", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-23.png",
-    destacado: true,
+    id: "normal-23", nombre: "BILLIE", grupo: "normal",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-23.png",
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-23.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-23-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-23.png" }
     ]
   },
 
   {
-    id: "normal-24", nombre: "Retrato 24", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-24.png",
-    destacado: true,
+    id: "normal-24", nombre: "Billie Eilish - Retrato", grupo: "normal",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-24.png",
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-24.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-24-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-24.png" }
     ]
   },
 
   {
-    id: "normal-25", nombre: "Marilyn clásica", grupo: "normal",
+    id: "normal-25", nombre: "Marilyn Icon", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-25.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-25.png", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-25-1-negro.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-25.png" }
     ]
   },
 
   {
     id: "normal-26", nombre: "Seduce My Mind", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-26.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-26.png", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-26-1-negro.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-26.png" }
     ]
   },
 
   {
     id: "normal-27", nombre: "Does This Shirt Make My Boobs Look Big?", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-27.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-27.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-27-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-27.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-27-blanco.jpeg" }] }
     ]
   },
 
-  {
-    id: "normal-31", nombre: "I Love My Girlfriend / Boyfriend", grupo: "normal",
-    precio: null, imagen: "-imagenes/-prendas-normales/img-31.png",
-    destacado: false,
-    piezas: [
-      { nombre: "Primera prenda", corte: "clasica", color: "Blanco", imagen: "-imagenes/-vistas-individuales/normal-31-1.png", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-31-1-negro.png", pendiente: true }] },
-      { nombre: "Segunda prenda", corte: "entallada", color: "Blanco", imagen: "-imagenes/-vistas-individuales/normal-31-2.png", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/normal-31-2-negro.png", pendiente: true }] }
-    ]
-  },
 
   {
     id: "normal-32", nombre: "Lord Kennedy", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-32.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-32.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-32-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-32.png" }
     ]
   },
 
   {
     id: "normal-33", nombre: "Lion Kennedy - Resident Evil", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-33.png",
-    destacado: true,
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-33.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-33-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-33.png" }
     ]
   },
 
   {
     id: "normal-34", nombre: "Leon S. Kennedy Do It Better", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-34.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-34.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-34-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-34.png" }
     ]
   },
 
   {
     id: "normal-35", nombre: "Guido Sardelli - Airbag", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-35.png",
-    destacado: true,
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-35.png",
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-35.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-35-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-35.png" }
     ]
   },
 
   {
-    id: "normal-36", nombre: "Roch Star - Guido Sardelli", grupo: "normal",
+    id: "normal-36", nombre: "Rock Star - Guido Sardelli", grupo: "normal",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-36.png",
-    destacado: false,
     piezas: [
-      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-36.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/normal-36-1-blanco.png", pendiente: true }] }
+      { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-36.png" }
     ]
   },
 
   {
     id: "normal-37", nombre: "The Baddest Argentina", grupo: "normal",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-37.png",
-    destacado: false,
+    precio: 15000, imagen: "-imagenes/-prendas-normales/img-37.jpeg",
     piezas: [
-      { nombre: "Primera prenda", corte: "entallada", color: "Negro", imagen: "-imagenes/-vistas-individuales/normal-37-1.png", variantes: [{"color":"Blanco","imagen":"-imagenes/-vistas-individuales/normal-37-2.png"}] },
-      { nombre: "Segunda prenda", corte: "entallada", color: "Blanco", imagen: "-imagenes/-vistas-individuales/normal-37-2.png", variantes: [{"color":"Negro","imagen":"-imagenes/-vistas-individuales/normal-37-1.png"}] }
+      { nombre: "Primera prenda", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-37.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-37-blanco.jpeg" }] },
     ]
   },
 
   {
     id: "compartida-12", nombre: "Jaguar", grupo: "compartida",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/img-12.png",
-    destacado: false,
+    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg",
     piezas: [
-      { nombre: "Jaguar de espaldas", corte: "oversize", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-12-1.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-12-1-blanco.png", pendiente: true }] },
-      { nombre: "Jaguar de frente", corte: "oversize", color: "Blanco", imagen: "-imagenes/-vistas-individuales/compartida-12-2.png", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/compartida-12-2-negro.png", pendiente: true }] }
+      { nombre: "Jaguar de espaldas", corte: "oversize", color: "Blanco", imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-3-bis.jpeg" }] },
     ]
   },
 
   {
     id: "compartida-18", nombre: "Creeper / Enderman", grupo: "compartida",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/img-18.jpeg",
-    destacado: false,
+    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg",
     piezas: [
-      { nombre: "Creeper", corte: "clasica", color: "Verde", imagen: "-imagenes/-vistas-individuales/compartida-18-1.png", variantes: [{ color: "Negro", imagen: "-imagenes/-colores/compartida-18-1-negro.png", pendiente: true }, { color: "Blanco", imagen: "-imagenes/-colores/compartida-18-1-blanco.png", pendiente: true }] },
-      { nombre: "Enderman", corte: "clasica", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-18-2.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-18-2-blanco.png", pendiente: true }] }
+      { nombre: "Creeper", corte: "clasica", color: "Verde", imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg" },
+      { nombre: "Enderman", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-1-bis.jpeg" }
     ]
   },
 
   {
     id: "compartida-28", nombre: "I’m So Sexy / I’m Life", grupo: "compartida",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/img-28.png",
-    destacado: false,
+    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-2.jpeg",
     piezas: [
-      { nombre: "I’m So Sexy", corte: "oversize", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-28-1.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-28-1-blanco.png", pendiente: true }] },
-      { nombre: "I’m Life", corte: "oversize", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-28-2.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-28-2-blanco.png", pendiente: true }] }
+      { nombre: "I’m So Sexy", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-2.jpeg" },
+      { nombre: "I’m Life", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-2-bis.jpeg" }
     ]
   },
 
   {
     id: "compartida-29", nombre: "You Are the / To My 3", grupo: "compartida",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/img-29.png",
-    destacado: false,
+    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-4.jpeg",
     piezas: [
-      { nombre: "You Are the", corte: "oversize", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-29-1.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-29-1-blanco.png", pendiente: true }] },
-      { nombre: "To My 3", corte: "oversize", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-29-2.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-29-2-blanco.png", pendiente: true }] }
+      { nombre: "You Are the", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-4.jpeg" },
+      { nombre: "To My 3", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-4-bis.jpeg" }
+    ]
+  },
+  {
+    id: "compartida-30", nombre: "I love my girlfriend / boyfriend", grupo: "compartida",
+    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-5.jpeg",
+    piezas: [
+      { nombre: "I love my girlfriend", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-5.jpeg" },
+      { nombre: "I love my boyfriend", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-5-bis.jpeg" }
     ]
   },
 
-  {
-    id: "compartida-30", nombre: "I Love My Girlfriend / Boyfriend", grupo: "compartida",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/img-30.png",
-    destacado: false,
-    piezas: [
-      { nombre: "Girlfriend", corte: "clasica", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-30-1.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-30-1-blanco.png", pendiente: true }] },
-      { nombre: "Boyfriend", corte: "entallada", color: "Negro", imagen: "-imagenes/-vistas-individuales/compartida-30-2.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-colores/compartida-30-2-blanco.png", pendiente: true }] }
-    ]
-  }
+];
+
+window.CAMI_DESTACADAS = [
+  { id: "compartida-18", imagen: "-imagenes/-destacadas-/1.jpeg" },
+  { id: "normal-33", imagen: "-imagenes/-destacadas-/2.jpeg" },
+  { id: "compartida-12", imagen: "-imagenes/-destacadas-/3.jpeg" },
+  { id: "normal-37", imagen: "-imagenes/-destacadas-/4.jpeg" },
+  { id: "normal-6", imagen: "-imagenes/-destacadas-/5.jpeg" }
 ];
 
 // Identificadores anteriores para recuperar carritos guardados.
@@ -319,4 +274,91 @@ window.CAMI_IDS_ANTERIORES = {
   "buzo-soft-14-13": "normal-34",
   "buzo-soft-14-14": "normal-37"
 };
+
+(() => {
+  "use strict";
+
+  const cortes = {
+    clasica: "Clásica",
+    oversize: "Oversize",
+    entallada: "Entallada"
+  };
+
+  const claveCorte = corte => {
+    const clave = String(corte || "clasica")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+    return Object.hasOwn(cortes, clave) ? clave : "clasica";
+  };
+
+  const nombreCorte = corte => cortes[claveCorte(corte)] || cortes.clasica;
+
+  const colores = pieza => {
+    const opciones = [{ color: pieza?.color, imagen: pieza?.imagen }, ...(pieza?.variantes || [])];
+    const unicos = new Map();
+
+    opciones.forEach(opcion => {
+      if (!opcion?.color) return;
+      const clave = opcion.color.trim().toLowerCase();
+      if (!unicos.has(clave)) unicos.set(clave, {
+        color: opcion.color,
+        imagen: opcion.imagen || pieza?.imagen
+      });
+    });
+
+    const prioridad = color => {
+      const nombre = color.trim().toLowerCase();
+      return nombre === "negro" ? 0 : nombre === "blanco" ? 1 : 2;
+    };
+
+    return [...unicos.values()].sort((a, b) => prioridad(a.color) - prioridad(b.color));
+  };
+
+  const normalizarProducto = producto => {
+    const piezas = (producto.piezas || []).map(pieza => {
+      const normalizada = {
+        ...pieza,
+        corte: claveCorte(pieza.corte),
+        imagen: pieza.imagen || producto.imagen
+      };
+      normalizada.variantes = (pieza.variantes || []).map(variante => ({
+        ...variante,
+        imagen: variante.imagen || normalizada.imagen
+      }));
+      return normalizada;
+    });
+
+    return {
+      ...producto,
+      piezas
+    };
+  };
+
+  const productos = (window.CAMI_CATALOGO || []).map(normalizarProducto);
+  window.CAMI_CATALOGO = productos;
+
+  const porId = id => productos.find(producto => producto.id === id);
+  const destacados = limite => (window.CAMI_DESTACADAS || []).slice(0, limite).map(destacada => {
+    const producto = porId(destacada.id);
+    if (!producto) throw new Error("No existe el producto destacado: " + destacada.id);
+    return { ...producto, imagen: destacada.imagen || producto.imagen };
+  });
+  const filtrar = grupo => grupo === "all"
+    ? [...productos]
+    : productos.filter(producto => producto.grupo === grupo);
+  const idActual = id => window.CAMI_IDS_ANTERIORES?.[id] || id;
+
+  window.CAMI_CATALOGO_API = {
+    productos,
+    porId,
+    destacados,
+    filtrar,
+    colores,
+    nombreCorte,
+    claveCorte,
+    idActual
+  };
+})();
 

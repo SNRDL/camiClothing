@@ -6,34 +6,21 @@
   "use strict";
 
   // Configuración general y formato de precios
-  const productos = window.CAMI_CATALOGO || [];
+  const catalogo = window.CAMI_CATALOGO_API;
+  const productos = catalogo?.productos || window.CAMI_CATALOGO || [];
   const numeroWhatsApp = "5491122905935";
   const talles = ["XS", "S", "M", "L", "XL", "XXL"];
-  const nombresCorte = { clasica: "Clásica", oversize: "Oversize", entallada: "Entallada" };
   const moneda = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
-  const porId = id => productos.find(producto => producto.id === id);
+  const porId = id => catalogo?.porId(id) || productos.find(producto => producto.id === id);
   const precioTexto = precio => Number.isFinite(precio) ? moneda.format(precio) : "";
   const whatsapp = mensaje => "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(mensaje);
   const escapar = texto => String(texto ?? "").replace(/[&<>"']/g, caracter => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[caracter]);
-  const tipos = pieza => nombresCorte[pieza.corte] || "Clásica";
-  const colores = pieza => {
-    const opciones = [{ color: pieza.color, imagen: pieza.imagen }, ...(pieza.variantes || [])];
-    const unicos = new Map();
-    opciones.forEach(opcion => {
-      if (!opcion?.color || !opcion.imagen) return;
-      const clave = opcion.color.trim().toLowerCase();
-      if (!unicos.has(clave)) unicos.set(clave, opcion);
-    });
-    const prioridad = color => {
-      const nombre = color.trim().toLowerCase();
-      return nombre === "negro" ? 0 : nombre === "blanco" ? 1 : 2;
-    };
-    return [...unicos.values()].sort((a, b) => prioridad(a.color) - prioridad(b.color));
-  };
+  const tipos = pieza => catalogo?.nombreCorte(pieza.corte) || "Clásica";
+  const colores = pieza => catalogo?.colores(pieza) || [];
   const colorInicial = pieza => colores(pieza).find(opcion => opcion.color === pieza.color)?.color ||
     colores(pieza)[0]?.color || pieza.color;
 
@@ -83,10 +70,11 @@
     enlace.rel = "noopener noreferrer";
   });
 
-  // Carrusel de presentación original
+  // Carrusel de presentación
   const slides = [
-    { image: "-imagenes/hero-image-2.png", alt: "Estilo urbano y prendas con personalidad", title: "Vestite de<br>eso que te<br><em>hace única.</em>", description: "Colores, ideas y diseños que hablan de vos. Empezá por elegir tu prenda favorita." },
-    { image: "-imagenes/hero-image.png", alt: "Remera blanca de algodón con diseño minimalista", title: "Lo que<br>imaginás,<br><em>te lo ponés.</em>", description: "Prendas para llevar un poco de vos a donde vayas. Elegí tu favorita o creá algo único." }
+    { image: "-imagenes/hero-image.png", alt: "Remera blanca de algodón con diseño minimalista" },
+    { image: "-imagenes/hero-image-2.png", alt: "Estilo urbano y prendas con personalidad" },
+    { image: "-imagenes/hero-image-3.png", alt: "Remera de diseño con estilo propio" }
   ];
   let slideIndex = 0;
   let carouselTimer;
@@ -98,8 +86,6 @@
       heroImage.style.opacity = "0.35";
       window.setTimeout(() => { heroImage.src = slide.image; heroImage.alt = slide.alt; heroImage.style.opacity = "1"; }, 120);
     }
-    $("#hero-title").innerHTML = slide.title;
-    $("#hero-description").textContent = slide.description;
   };
   const startCarousel = () => {
     window.clearInterval(carouselTimer);
@@ -137,28 +123,29 @@
   window.matchMedia("(min-width: 701px)").addEventListener("change", evento => { if (evento.matches) cerrarMenu(false); });
 
   // Tarjetas del catálogo y del carrusel, con los estilos originales
-  const tarjeta = (producto, esClon = false) => {
+  const tarjeta = (producto, esClon = false, indiceDestacado = -1) => {
     const tipo = producto.grupo === "compartida" ? "Prendas compartidas" : "Remera " + tipos(producto.piezas[0]).toLowerCase() + " · Algodón";
     const accesibilidadClon = esClon ? ' aria-hidden="true"' : "";
     const focoClon = esClon ? ' tabindex="-1"' : "";
+    const indiceCarrusel = indiceDestacado >= 0 ? ' data-featured-index="' + indiceDestacado + '"' : "";
     return '<article class="product-card"' + accesibilidadClon + '>' +
-      '<button type="button" class="product-image" data-open="' + escapar(producto.id) + '" aria-label="Ver ' + escapar(producto.nombre) + '"' + focoClon + '>' +
+      '<button type="button" class="product-image" data-open="' + escapar(producto.id) + '"' + indiceCarrusel + ' aria-label="Ver ' + escapar(producto.nombre) + '"' + focoClon + '>' +
       '<img src="' + escapar(producto.imagen) + '" alt="' + escapar(producto.nombre) + '" loading="lazy"></button>' +
       '<div class="product-info"><div class="product-info-top"><h3>' + escapar(producto.nombre) + '</h3>' +
       '<span class="product-price">' + precioTexto(producto.precio) + '</span></div><p class="product-type">' + escapar(tipo) + '</p>' +
-      '<button type="button" class="product-buy" data-open="' + escapar(producto.id) + '"' + focoClon + '>Sumar al pedido <span aria-hidden="true">＋</span></button></div></article>';
+      '<button type="button" class="product-buy" data-open="' + escapar(producto.id) + '"' + indiceCarrusel + focoClon + '>Sumar al pedido <span aria-hidden="true">＋</span></button></div></article>';
   };
 
   // Carrusel infinito con diez destacados, avance automático y flechas
   const rail = $("#featured-rail");
   const anteriorDestacado = $("#featured-prev");
   const siguienteDestacado = $("#featured-next");
-  const productosDestacados = productos.filter(producto => producto.destacado).slice(0, 10);
+  const productosDestacados = catalogo?.destacados(10) || [];
   const cantidadDestacados = productosDestacados.length;
   const inicioOriginales = cantidadDestacados;
-  const tarjetasOriginales = productosDestacados.map(producto => tarjeta(producto)).join("");
+  const tarjetasOriginales = productosDestacados.map((producto, indice) => tarjeta(producto, false, indice)).join("");
   // Las copias ocultas para teclado y lectores de pantalla cierran el ciclo sin saltos visibles.
-  const tarjetasClon = productosDestacados.map(producto => tarjeta(producto, true)).join("");
+  const tarjetasClon = productosDestacados.map((producto, indice) => tarjeta(producto, true, indice)).join("");
   rail.innerHTML = tarjetasClon + tarjetasOriginales + tarjetasClon;
   const tarjetasDestacadas = [...rail.querySelectorAll(".product-card")];
 
@@ -267,16 +254,24 @@
   iniciarDestacados();
 
   // En móvil se muestran cuatro prendas por página y en pantallas mayores, ocho.
-  let grupoActual = "normal";
+  let grupoActual = "all";
   const vistaMovil = window.matchMedia("(max-width: 700px)");
   let cantidadPorPagina = vistaMovil.matches ? 4 : 8;
   let cantidadVisible = cantidadPorPagina;
   const grilla = $("#catalog-grid");
+  const grillaCompartidas = $("#shared-grid");
   const mas = $("#load-more");
   const dibujarCatalogo = () => {
-    const filtrados = productos.filter(producto => producto.grupo === grupoActual);
+    const filtrados = (catalogo?.filtrar(grupoActual) ||
+      (grupoActual === "all" ? productos : productos.filter(producto => producto.grupo === grupoActual)))
+      .filter(producto => producto.grupo !== "compartida");
     grilla.innerHTML = filtrados.slice(0, cantidadVisible).map(tarjeta).join("");
     mas.hidden = cantidadVisible >= filtrados.length;
+  };
+  const dibujarCompartidas = () => {
+    const compartidas = catalogo?.filtrar("compartida") ||
+      productos.filter(producto => producto.grupo === "compartida");
+    grillaCompartidas.innerHTML = compartidas.map(tarjeta).join("");
   };
   $$(".filter-button").forEach(boton => boton.addEventListener("click", () => {
     grupoActual = boton.dataset.group;
@@ -299,6 +294,7 @@
     dibujarCatalogo();
   });
   dibujarCatalogo();
+  dibujarCompartidas();
 
   // Detalle del producto, vista individual, colores y guía de talles
   const detalle = $("#product-dialog");
@@ -330,12 +326,13 @@
     selectorTalle.innerHTML = '<option value="">Elegí un talle</option>' +
       talles.map(talle => '<option value="' + talle + '">' + talle + '</option>').join("");
     selectorTalle.value = seleccion.talle;
-    $("#guide-image").src = pieza.guia || ficha.guia || "-imagenes/-guias-talles/" + pieza.corte + ".svg";
+    const corteGuia = catalogo?.claveCorte(pieza.corte) || pieza.corte;
+    $("#guide-image").src = pieza.guia || ficha.guia || "-imagenes/-guias-talles/" + corteGuia + ".svg";
     $("#guide-image").alt = "Guía de talles " + tipos(pieza);
     $("#detail-message").textContent = "";
   };
-  const abrirDetalle = id => {
-    ficha = porId(id);
+  const abrirDetalle = (id, productoDestacado = null) => {
+    ficha = productoDestacado || porId(id);
     if (!ficha || !ficha.piezas.length) return;
     piezaActual = 0;
     elecciones = ficha.piezas.map(pieza => ({ color: colorInicial(pieza), talle: "" }));
@@ -368,7 +365,7 @@
     if (!Array.isArray(lista)) return [];
     return lista.flatMap(item => {
       if (!item || !Number.isInteger(item.qty) || item.qty < 1) return [];
-      const id = window.CAMI_IDS_ANTERIORES?.[item.id] || item.id;
+      const id = catalogo?.idActual(item.id) || item.id;
       const producto = porId(id);
       if (!producto) return [];
       const indice = producto.grupo === "compartida" ? 0 :
@@ -510,7 +507,13 @@
   document.addEventListener("click", evento => {
     const abrir = evento.target.closest("[data-open]");
     const cerrar = evento.target.closest("[data-close]");
-    if (abrir) abrirDetalle(abrir.dataset.open);
+    if (abrir) {
+      const indiceDestacado = Number.parseInt(abrir.dataset.featuredIndex, 10);
+      const productoDestacado = Number.isInteger(indiceDestacado)
+        ? productosDestacados[indiceDestacado]
+        : null;
+      abrirDetalle(abrir.dataset.open, productoDestacado);
+    }
     if (cerrar) document.getElementById(cerrar.dataset.close)?.close();
   });
   [detalle, dialogoCarrito].forEach(dialogo => dialogo.addEventListener("click", evento => {
