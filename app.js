@@ -254,7 +254,6 @@
   iniciarDestacados();
 
   // En móvil se muestran cuatro prendas por página y en pantallas mayores, ocho.
-  let grupoActual = "all";
   const vistaMovil = window.matchMedia("(max-width: 700px)");
   let cantidadPorPagina = vistaMovil.matches ? 4 : 8;
   let cantidadVisible = cantidadPorPagina;
@@ -262,27 +261,18 @@
   const grillaCompartidas = $("#shared-grid");
   const mas = $("#load-more");
   const dibujarCatalogo = () => {
-    const filtrados = (catalogo?.filtrar(grupoActual) ||
-      (grupoActual === "all" ? productos : productos.filter(producto => producto.grupo === grupoActual)))
-      .filter(producto => producto.grupo !== "compartida");
+    const filtrados = catalogo?.individuales ||
+      catalogo?.filtrar("normal") ||
+      productos.filter(producto => producto.grupo !== "compartida");
     grilla.innerHTML = filtrados.slice(0, cantidadVisible).map(tarjeta).join("");
     mas.hidden = cantidadVisible >= filtrados.length;
   };
   const dibujarCompartidas = () => {
-    const compartidas = catalogo?.filtrar("compartida") ||
+    const compartidas = catalogo?.compartidas ||
+      catalogo?.filtrar("compartida") ||
       productos.filter(producto => producto.grupo === "compartida");
     grillaCompartidas.innerHTML = compartidas.map(tarjeta).join("");
   };
-  $$(".filter-button").forEach(boton => boton.addEventListener("click", () => {
-    grupoActual = boton.dataset.group;
-    cantidadVisible = cantidadPorPagina;
-    $$(".filter-button").forEach(filtro => {
-      const elegido = filtro === boton;
-      filtro.classList.toggle("selected", elegido);
-      filtro.setAttribute("aria-pressed", String(elegido));
-    });
-    dibujarCatalogo();
-  }));
   mas.addEventListener("click", () => {
     cantidadVisible += cantidadPorPagina;
     dibujarCatalogo();
@@ -471,13 +461,18 @@
     const cantidad = evento.target.closest("[data-qty]");
     const quitar = evento.target.closest("[data-remove]");
     if (cantidad) {
-      const indice = Number(cantidad.dataset.qty);
-      if (!carrito[indice]) return;
-      carrito[indice].qty = Math.min(99, carrito[indice].qty + Number(cantidad.dataset.change));
-      if (carrito[indice].qty < 1) carrito.splice(indice, 1);
+      const indice = Number.parseInt(cantidad.dataset.qty, 10);
+      const cambio = Number(cantidad.dataset.change);
+      if (!Number.isInteger(indice) || !carrito[indice] || !Number.isFinite(cambio)) return;
+      carrito[indice].qty = Math.min(99, carrito[indice].qty + cambio);
+      if (carrito[indice].qty < 1) {
+        carrito = carrito.filter((_, posicion) => posicion !== indice);
+      }
       dibujarCarrito();
     } else if (quitar) {
-      carrito.splice(Number(quitar.dataset.remove), 1);
+      const indice = Number.parseInt(quitar.dataset.remove, 10);
+      if (!Number.isInteger(indice) || !carrito[indice]) return;
+      carrito = carrito.filter((_, posicion) => posicion !== indice);
       dibujarCarrito();
     }
   });

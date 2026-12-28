@@ -1,8 +1,11 @@
 /*
   CATÁLOGO DE CAMI CLOTHING
-  Agregá prendas individuales en el apartado CAMI_CATALOGO_INDIVIDUALES
-  y prendas para compartir en CAMI_CATALOGO_COMPARTIDAS.
-  Copiá una ficha y cambiá su id por uno único, nombre, grupo, precio e imagen.
+  Cargá cada producto una sola vez en CAMI_CATALOGO con un id único,
+  nombre, corte, grupo, precio e imagen.
+  Las secciones se arman indicando IDs en CAMI_CATALOGO_IDS_INDIVIDUALES
+  y CAMI_CATALOGO_IDS_COMPARTIDAS. Al mover un producto, actualizá su grupo
+  y los IDs de sección correspondientes.
+
   Las rutas parten de index.html. grupo admite "normal" o "compartida".
   Un precio null muestra "Consultar precio".
   corte admite "clasica", "oversize" o "entallada" y elige una guía de referencia.
@@ -12,10 +15,10 @@
   o -imagenes/-prendas-compartidas. Las variantes no deben apuntar a otra carpeta.
   En normales se elige una pieza. En compartidas se agregan todas al pedido.
 */
-// Catálogo de prendas individuales.
-window.CAMI_CATALOGO_INDIVIDUALES = [
+// Fuente única de todos los productos.
+window.CAMI_CATALOGO = [
   {
-    id: "normal-1", nombre: "Shadow Cap - Billie Eilish", grupo: "normal",
+    id: "normal-1", nombre: "Shadow Cap - Billie Eilish", grupo: "normal", corte: "clasica",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-1.jpeg",
     piezas: [
       { nombre: "Remera", color: "Negro", imagen: "-imagenes/-prendas-normales/img-1.jpeg" }
@@ -23,7 +26,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-2", nombre: "Silver Icon - Marilyn Monroe", grupo: "normal",
+    id: "normal-2", nombre: "Silver Icon - Marilyn Monroe", grupo: "normal", corte: "clasica",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-2.jpeg",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-2.jpeg" }
@@ -31,7 +34,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-5", nombre: "Michi Glitch", grupo: "normal",
+    id: "normal-5", nombre: "Michi Glitch", grupo: "normal", corte: "oversize",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-5.jpeg",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-5.jpeg" }
@@ -39,7 +42,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-4", nombre: "Fur Riot - Olivia Rodrigo", grupo: "normal",
+    id: "normal-4", nombre: "Fur Riot - Olivia Rodrigo", grupo: "normal", corte: "clasica",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-4.jpeg",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-4.jpeg" }
@@ -47,7 +50,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-6", nombre: "That’s What She Said - Michael Scott", grupo: "normal",
+    id: "normal-6", nombre: "That’s What She Said - Michael Scott", grupo: "normal", corte: "oversize",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-6.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-6.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-6-blanco.jpeg" }] }
@@ -55,7 +58,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-9", nombre: "Treat Your Girl Right", grupo: "normal",
+    id: "normal-9", nombre: "Treat Your Girl Right", grupo: "normal", corte: "oversize",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-9.jpeg",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-9.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-9-blanco.jpeg" }] }
@@ -63,7 +66,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-11", nombre: "Pixel Cat", grupo: "normal",
+    id: "normal-11", nombre: "Pixel Cat", grupo: "normal", corte: "clasica",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-11.jpeg",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-11.jpeg" }
@@ -71,7 +74,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-13", nombre: "I Love Hot Nerds", grupo: "normal",
+    id: "normal-13", nombre: "I Love Hot Nerds", grupo: "normal", corte: "entallada",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-13.png",
     piezas: [
       { nombre: "Remera", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-13.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-13-blanco.jpeg" }] }
@@ -79,7 +82,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-17", nombre: "Lip Split", grupo: "normal",
+    id: "normal-17", nombre: "Lip Split", grupo: "normal", corte: "clasica",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-17.jpeg",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-17.jpeg" }
@@ -87,14 +90,14 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-19", nombre: "Gotic Heaven", grupo: "normal",
+    id: "normal-19", nombre: "Gotic Heaven", grupo: "normal", corte: "oversize",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-19.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-19.png" }
     ]
   },
   {
-    id: "normal-21", nombre: "Iconic", grupo: "normal",
+    id: "normal-21", nombre: "Iconic", grupo: "normal", corte: "clasica",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-21.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-21.png" }
@@ -102,7 +105,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-22", nombre: "Rihanna muse", grupo: "normal",
+    id: "normal-22", nombre: "Rihanna muse", grupo: "normal", corte: "oversize",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-22.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-22.png" }
@@ -110,7 +113,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-23", nombre: "BILLIE", grupo: "normal",
+    id: "normal-23", nombre: "BILLIE", grupo: "normal", corte: "clasica",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-23.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-23.png" }
@@ -118,7 +121,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-24", nombre: "Billie Eilish - Retrato", grupo: "normal",
+    id: "normal-24", nombre: "Billie Eilish - Retrato", grupo: "normal", corte: "clasica",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-24.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-24.png" }
@@ -126,7 +129,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-25", nombre: "Marilyn Icon", grupo: "normal",
+    id: "normal-25", nombre: "Marilyn Icon", grupo: "normal", corte: "clasica",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-25.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-25.png" }
@@ -134,7 +137,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-26", nombre: "Seduce My Mind", grupo: "normal",
+    id: "normal-26", nombre: "Seduce My Mind", grupo: "normal", corte: "clasica",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-26.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-26.png" }
@@ -142,7 +145,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-27", nombre: "Does This Shirt Make My Boobs Look Big?", grupo: "normal",
+    id: "normal-27", nombre: "Does This Shirt Make My Boobs Look Big?", grupo: "normal", corte: "entallada",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-27.png",
     piezas: [
       { nombre: "Remera", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-27.png", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-27-blanco.jpeg" }] }
@@ -151,7 +154,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
 
 
   {
-    id: "normal-32", nombre: "Lord Kennedy", grupo: "normal",
+    id: "normal-32", nombre: "Lord Kennedy", grupo: "normal", corte: "oversize",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-32.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-32.png" }
@@ -159,7 +162,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-33", nombre: "Lion Kennedy - Resident Evil", grupo: "normal",
+    id: "normal-33", nombre: "Lion Kennedy - Resident Evil", grupo: "normal", corte: "oversize",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-33.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-33.png" }
@@ -167,7 +170,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-34", nombre: "Leon S. Kennedy Do It Better", grupo: "normal",
+    id: "normal-34", nombre: "Leon S. Kennedy Do It Better", grupo: "normal", corte: "clasica",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-34.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-34.png" }
@@ -175,7 +178,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-35", nombre: "Guido Sardelli - Airbag", grupo: "normal",
+    id: "normal-35", nombre: "Guido Sardelli - Airbag", grupo: "normal", corte: "oversize",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-35.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-35.png" }
@@ -183,7 +186,7 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-36", nombre: "Rock Star - Guido Sardelli", grupo: "normal",
+    id: "normal-36", nombre: "Rock Star - Guido Sardelli", grupo: "normal", corte: "oversize",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-36.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-36.png" }
@@ -191,19 +194,14 @@ window.CAMI_CATALOGO_INDIVIDUALES = [
   },
 
   {
-    id: "normal-37", nombre: "The Baddest Argentina", grupo: "normal",
+    id: "normal-37", nombre: "The Baddest Argentina", grupo: "normal", corte: "entallada",
     precio: 15000, imagen: "-imagenes/-prendas-normales/img-37.jpeg",
     piezas: [
       { nombre: "Primera prenda", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-37.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-37-blanco.jpeg" }] },
     ]
   },
-  
-];
-
-// Catálogo de prendas compartidas.
-window.CAMI_CATALOGO_COMPARTIDAS = [
   {
-    id: "compartida-18", nombre: "Creeper / Enderman", grupo: "compartida",
+    id: "compartida-18", nombre: "Creeper / Enderman", grupo: "compartida", corte: "clasica",
     precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg",
     piezas: [
       { nombre: "Creeper", corte: "clasica", color: "Verde", imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg" },
@@ -212,7 +210,7 @@ window.CAMI_CATALOGO_COMPARTIDAS = [
   },
 
   {
-    id: "compartida-28", nombre: "I’m So Sexy / I’m Life", grupo: "compartida",
+    id: "compartida-28", nombre: "I’m So Sexy / I’m Life", grupo: "compartida", corte: "oversize",
     precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-2.jpeg",
     piezas: [
       { nombre: "I’m So Sexy", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-2.jpeg" },
@@ -221,7 +219,7 @@ window.CAMI_CATALOGO_COMPARTIDAS = [
   },
 
   {
-    id: "compartida-29", nombre: "You Are the / To My 3", grupo: "compartida",
+    id: "compartida-29", nombre: "You Are the / To My 3", grupo: "compartida", corte: "oversize",
     precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-4.jpeg",
     piezas: [
       { nombre: "You Are the", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-4.jpeg" },
@@ -229,7 +227,7 @@ window.CAMI_CATALOGO_COMPARTIDAS = [
     ]
   },
   {
-    id: "compartida-30", nombre: "I love my girlfriend / boyfriend", grupo: "compartida",
+    id: "compartida-30", nombre: "I love my girlfriend / boyfriend", grupo: "compartida", corte: "oversize",
     precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-5.jpeg",
     piezas: [
       { nombre: "I love my girlfriend", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-5.jpeg" },
@@ -237,18 +235,34 @@ window.CAMI_CATALOGO_COMPARTIDAS = [
     ]
   },
   {
-    id: "compartida-12", nombre: "Jaguar", grupo: "compartida",
+    id: "compartida-12", nombre: "Jaguar", grupo: "compartida", corte: "oversize",
     precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg",
     piezas: [
       { nombre: "Jaguar de espaldas", corte: "oversize", color: "Blanco", imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-3-bis.jpeg" }] },
     ]
   },
-
 ];
 
-window.CAMI_CATALOGO = [
-  ...window.CAMI_CATALOGO_INDIVIDUALES,
-  ...window.CAMI_CATALOGO_COMPARTIDAS
+
+
+
+
+// ----------------------------------------- ⬆️ ALOJAMIENTO DE PRENDAS ⬆️ ---------------------------------------------------------
+
+
+
+
+
+window.CAMI_CATALOGO_IDS_INDIVIDUALES = [
+  "normal-1", "normal-2", "normal-5", "normal-4", "normal-6",
+  "normal-9", "normal-11", "normal-13", "normal-17", "normal-19",
+  "normal-21", "normal-22", "normal-23", "normal-24", "normal-25",
+  "normal-26", "normal-27", "normal-32", "normal-33", "normal-34",
+  "normal-35", "normal-36", "normal-37","compartida-12"
+];
+
+window.CAMI_CATALOGO_IDS_COMPARTIDAS = [
+  "compartida-18", "compartida-28", "compartida-29", "compartida-30",
 ];
 
 window.CAMI_DESTACADAS = [
@@ -259,7 +273,22 @@ window.CAMI_DESTACADAS = [
   { id: "normal-6", imagen: "-imagenes/-destacadas-/5.jpeg" }
 ];
 
-// Identificadores anteriores para recuperar carritos guardados.
+
+
+
+
+// ----------------------------------------- ⬆️ CARGA DE PRENDAS POR SECCIÓN (CON ID DE PRENDA) ⬆️ ---------------------------------------------------------
+
+
+
+
+
+//  ----------------------------------------- ⬇️ DESARROLLO ⬇️ --------------------------------------------------------------------------------------------
+
+
+
+
+
 window.CAMI_IDS_ANTERIORES = {
   "buzo-soft-14": "normal-1",
   "buzo-soft-14-2": "normal-2",
@@ -343,26 +372,108 @@ window.CAMI_IDS_ANTERIORES = {
 
     return {
       ...producto,
+      corte: claveCorte(producto.corte || piezas[0]?.corte),
       piezas
     };
   };
 
-  const individuales = (window.CAMI_CATALOGO_INDIVIDUALES || []).map(normalizarProducto);
-  const compartidas = (window.CAMI_CATALOGO_COMPARTIDAS || []).map(normalizarProducto);
-  const productos = [...individuales, ...compartidas];
-  window.CAMI_CATALOGO_INDIVIDUALES = individuales;
-  window.CAMI_CATALOGO_COMPARTIDAS = compartidas;
+  const normalizarProductos = lista => {
+    if (!Array.isArray(lista)) {
+      console.error("[Catálogo] CAMI_CATALOGO debe ser una lista.");
+      return [];
+    }
+    const idsProductos = new Set();
+    return lista.flatMap(producto => {
+      if (!producto?.id) {
+        console.error("[Catálogo] Se omitió una ficha sin id.");
+        return [];
+      }
+      if (idsProductos.has(producto.id)) {
+        console.error("[Catálogo] Se omitió el id duplicado: " + producto.id);
+        return [];
+      }
+      if (!producto.nombre || !["normal", "compartida"].includes(producto.grupo) ||
+          !["clasica", "oversize", "entallada"].includes(producto.corte) ||
+          !producto.imagen || !Array.isArray(producto.piezas) || !producto.piezas.length) {
+        console.error("[Catálogo] Se omitió " + producto.id + ": la ficha está incompleta.");
+        return [];
+      }
+      if (producto.precio !== null && !Number.isFinite(producto.precio)) {
+        console.error("[Catálogo] Se omitió " + producto.id + ": el precio debe ser numérico o null.");
+        return [];
+      }
+      idsProductos.add(producto.id);
+      return [normalizarProducto(producto)];
+    });
+  };
+
+  const productos = normalizarProductos(window.CAMI_CATALOGO);
   window.CAMI_CATALOGO = productos;
 
   const porId = id => productos.find(producto => producto.id === id);
-  const destacados = limite => (window.CAMI_DESTACADAS || []).slice(0, limite).map(destacada => {
-    const producto = porId(destacada.id);
-    if (!producto) throw new Error("No existe el producto destacado: " + destacada.id);
-    return { ...producto, imagen: destacada.imagen || producto.imagen };
+  const idsIndividuales = window.CAMI_CATALOGO_IDS_INDIVIDUALES;
+  const idsCompartidas = window.CAMI_CATALOGO_IDS_COMPARTIDAS;
+  const idsEnAmbasSecciones = new Set(
+    (Array.isArray(idsIndividuales) ? idsIndividuales : [])
+      .filter(id => Array.isArray(idsCompartidas) && idsCompartidas.includes(id))
+  );
+  idsEnAmbasSecciones.forEach(id => {
+    console.error("[Catálogo] El ID " + id + " está en ambas secciones y se omitirá de las dos.");
   });
-  const filtrar = grupo => grupo === "all"
-    ? [...productos]
-    : productos.filter(producto => producto.grupo === grupo);
+  const resolverSeccion = (nombre, ids, grupoEsperado) => {
+    if (!Array.isArray(ids)) {
+      console.error("[Catálogo] " + nombre + " debe ser una lista de IDs.");
+      return [];
+    }
+    const incluidos = new Set();
+    return ids.flatMap(id => {
+      if (incluidos.has(id)) {
+        console.error("[Catálogo] ID repetido en " + nombre + ": " + id);
+        return [];
+      }
+      incluidos.add(id);
+      if (idsEnAmbasSecciones.has(id)) return [];
+      const producto = porId(id);
+      if (!producto) {
+        console.error("[Catálogo] No existe el producto " + id + " de " + nombre + ".");
+        return [];
+      }
+      if (producto.grupo !== grupoEsperado) {
+        console.warn("[Catálogo] Se sincronizó el grupo de " + id + " con " + nombre + ".");
+      }
+      producto.grupo = grupoEsperado;
+      return [producto];
+    });
+  };
+  const individuales = resolverSeccion(
+    "CAMI_CATALOGO_IDS_INDIVIDUALES",
+    idsIndividuales,
+    "normal"
+  );
+  const compartidas = resolverSeccion(
+    "CAMI_CATALOGO_IDS_COMPARTIDAS",
+    idsCompartidas,
+    "compartida"
+  );
+  const destacados = limite => (window.CAMI_DESTACADAS || []).slice(0, limite).flatMap(destacada => {
+    const producto = porId(destacada.id);
+    if (!producto) {
+      console.error("[Catálogo] Se omitió el destacado sin producto: " + destacada.id);
+      return [];
+    }
+    return [{ ...producto, imagen: destacada.imagen || producto.imagen }];
+  });
+  const idsEnSecciones = new Set([...individuales, ...compartidas].map(producto => producto.id));
+  productos.forEach(producto => {
+    if (!idsEnSecciones.has(producto.id)) {
+      console.error("[Catálogo] El producto " + producto.id + " no está asignado a una sección.");
+    }
+  });
+  const filtrar = grupo => {
+    if (grupo === "normal") return [...individuales];
+    if (grupo === "compartida") return [...compartidas];
+    return [...productos];
+  };
   const idActual = id => window.CAMI_IDS_ANTERIORES?.[id] || id;
 
   window.CAMI_CATALOGO_API = {
