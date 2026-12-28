@@ -14,3 +14,4 @@
 - Haz cambios pequeños y trazables. Reutiliza funciones existentes y no agregues lógica paralela para resolver un caso que ya tiene una API compartida.
 - Verifica la sintaxis y el alcance del diff antes de entregar.
 - Si hay algo que requiera atención, informa con una pequeña descripcion de lo q pasa.
+- Cada subagente puede tener subagentes anidados internamente, que cumplan tareas especificas. Solamente se crean si se le da la instruccion de hacerlo.
