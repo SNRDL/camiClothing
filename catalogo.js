@@ -1,5 +1,7 @@
 /*
   CATÁLOGO DE CAMI CLOTHING
+  Agregá prendas individuales en el apartado CAMI_CATALOGO_INDIVIDUALES
+  y prendas para compartir en CAMI_CATALOGO_COMPARTIDAS.
   Copiá una ficha y cambiá su id por uno único, nombre, grupo, precio e imagen.
   Las rutas parten de index.html. grupo admite "normal" o "compartida".
   Un precio null muestra "Consultar precio".
@@ -10,7 +12,8 @@
   o -imagenes/-prendas-compartidas. Las variantes no deben apuntar a otra carpeta.
   En normales se elige una pieza. En compartidas se agregan todas al pedido.
 */
-window.CAMI_CATALOGO = [
+// Catálogo de prendas individuales.
+window.CAMI_CATALOGO_INDIVIDUALES = [
   {
     id: "normal-1", nombre: "Shadow Cap - Billie Eilish", grupo: "normal",
     precio: 20000, imagen: "-imagenes/-prendas-normales/img-1.jpeg",
@@ -194,15 +197,11 @@ window.CAMI_CATALOGO = [
       { nombre: "Primera prenda", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-normales/img-37.jpeg", variantes: [{ color: "Blanco", imagen: "-imagenes/-prendas-normales/img-37-blanco.jpeg" }] },
     ]
   },
+  
+];
 
-  {
-    id: "compartida-12", nombre: "Jaguar", grupo: "compartida",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg",
-    piezas: [
-      { nombre: "Jaguar de espaldas", corte: "oversize", color: "Blanco", imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-3-bis.jpeg" }] },
-    ]
-  },
-
+// Catálogo de prendas compartidas.
+window.CAMI_CATALOGO_COMPARTIDAS = [
   {
     id: "compartida-18", nombre: "Creeper / Enderman", grupo: "compartida",
     precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg",
@@ -237,7 +236,19 @@ window.CAMI_CATALOGO = [
       { nombre: "I love my boyfriend", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-5-bis.jpeg" }
     ]
   },
+  {
+    id: "compartida-12", nombre: "Jaguar", grupo: "compartida",
+    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg",
+    piezas: [
+      { nombre: "Jaguar de espaldas", corte: "oversize", color: "Blanco", imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-3-bis.jpeg" }] },
+    ]
+  },
 
+];
+
+window.CAMI_CATALOGO = [
+  ...window.CAMI_CATALOGO_INDIVIDUALES,
+  ...window.CAMI_CATALOGO_COMPARTIDAS
 ];
 
 window.CAMI_DESTACADAS = [
@@ -336,7 +347,11 @@ window.CAMI_IDS_ANTERIORES = {
     };
   };
 
-  const productos = (window.CAMI_CATALOGO || []).map(normalizarProducto);
+  const individuales = (window.CAMI_CATALOGO_INDIVIDUALES || []).map(normalizarProducto);
+  const compartidas = (window.CAMI_CATALOGO_COMPARTIDAS || []).map(normalizarProducto);
+  const productos = [...individuales, ...compartidas];
+  window.CAMI_CATALOGO_INDIVIDUALES = individuales;
+  window.CAMI_CATALOGO_COMPARTIDAS = compartidas;
   window.CAMI_CATALOGO = productos;
 
   const porId = id => productos.find(producto => producto.id === id);
@@ -352,6 +367,8 @@ window.CAMI_IDS_ANTERIORES = {
 
   window.CAMI_CATALOGO_API = {
     productos,
+    individuales,
+    compartidas,
     porId,
     destacados,
     filtrar,

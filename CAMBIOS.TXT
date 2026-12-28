@@ -1,1 +1,3 @@
 - Que los productos destacados no aparezcan para celular.
+- En "catalogo.js" tiene que haber un apartado para agregar elementos que van a aparecer en
+el catalogo para compartir y, otro para catalogo individuales. Asi como lo tiene las prendas destacadas.

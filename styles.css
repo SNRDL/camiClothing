@@ -2427,7 +2427,7 @@ dialog.cart-drawer[open] {
 
 @media(max-width:700px) {
   .featured {
-    display: none;
+    display: none !important;
   }
 
   .site-header .menu-toggle {
