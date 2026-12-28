@@ -124,7 +124,8 @@
 
   // Tarjetas del catálogo y del carrusel, con los estilos originales
   const tarjeta = (producto, esClon = false, indiceDestacado = -1) => {
-    const tipo = producto.grupo === "compartida" ? "Prendas compartidas" : "Remera " + tipos(producto.piezas[0]).toLowerCase() + " · Algodón";
+    const cortes = producto.corte.split("/").map(corte => tipos({ corte }).toLowerCase());
+    const tipo = "Remera " + cortes.join("/") + " · " + producto.material;
     const accesibilidadClon = esClon ? ' aria-hidden="true"' : "";
     const focoClon = esClon ? ' tabindex="-1"' : "";
     const indiceCarrusel = indiceDestacado >= 0 ? ' data-featured-index="' + indiceDestacado + '"' : "";
