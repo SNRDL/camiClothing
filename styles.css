@@ -2426,8 +2426,32 @@ dialog.cart-drawer[open] {
 }
 
 @media(max-width:700px) {
+  .hero {
+    height: clamp(200px,60vw,420px);
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+  }
+
+  .hero-image-wrap img {
+    object-fit: cover;
+    object-position: center;
+  }
+
   .featured {
-    display: none !important;
+    display: block;
+    padding-top: 48px;
+    padding-bottom: 44px;
+  }
+
+  .featured-heading {
+    margin-bottom: 18px;
+  }
+
+  .featured-heading h2 {
+    margin-top: 0;
+    font-size: clamp(28px,7vw,36px);
+    letter-spacing: -1.5px;
   }
 
   .site-header .menu-toggle {
@@ -2449,9 +2473,13 @@ dialog.cart-drawer[open] {
   }
 
   .featured-stage {
-    --featured-columns: 3;
+    --featured-columns: 1;
     --featured-gap: 12px;
-    --featured-card-width: calc(33.333333% - 8px);
+    --featured-card-width: min(76vw,320px);
+  }
+
+  .featured-rail .product-image {
+    aspect-ratio: .82;
   }
 
   .featured-controls {

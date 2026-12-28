@@ -1,3 +1,0 @@
-Revisa: - Cuando se elimina cualquier prenda, desaparecen las otras. Eso no tiene que pasar.
-        - Cuando se saca una prenda de alguna seccion para cambiarla, no desaparece de la seccion
-        de la que se eliminó.
