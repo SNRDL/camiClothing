@@ -9,9 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="stylesheet" href="styles.css?v=12" />
     <script src="catalogo.js?v=6" defer></script>
-    <script src="app.js?v=10" defer></script>
+    <script src="app.js?v=11" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -117,7 +117,7 @@
             <p><b>Colores y combinaciones</b><small>Elegí una base que vaya con vos</small></p>
           </div>
         </div>
-          <a class="button button-light" href="#productos">Elegir una prenda base <span>↗</span></a>
+          <button class="button button-light" type="button" id="customize-open">Elegir una prenda base <span>↗</span></button>
         </div>
       </section>
     </main>
@@ -147,7 +147,7 @@
         <span class="copyright">© CAMI CLOTHING</span>
       </div>
     </footer>
-  <!-- Detalle, selección de color y talle, y guía de medidas -->
+  <!-- Detalle y selección de color y talle -->
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="detail-title">
     <div class="dialog-shell">
       <button class="dialog-close icon-button" type="button" data-close="product-dialog" aria-label="Cerrar detalle">×</button>
@@ -168,11 +168,6 @@
           <fieldset><legend>Color</legend><div id="color-options" class="color-options"></div></fieldset>
           <label class="size-label" for="size-select">Talle</label>
           <select id="size-select"><option value="">Elegí un talle</option></select>
-          <details class="size-guide">
-            <summary>Ver guía de talles</summary>
-            <img id="guide-image" alt="Guía de medidas de la prenda" loading="lazy">
-            <p>Medidas orientativas. Confirmalas con la tienda antes de comprar.</p>
-          </details>
           <p class="form-message" id="detail-message" role="status"></p>
           <button class="button button-dark" id="add-to-cart" type="button">Agregar al carrito <span aria-hidden="true">＋</span></button>
         </div>
@@ -188,6 +183,78 @@
     <div class="cart-footer"><div class="cart-subtotal" id="cart-subtotal"></div>
       <small>El precio final se confirma al coordinar tu pedido.</small>
       <button class="button button-dark checkout-button" id="checkout" type="button">Continuar por WhatsApp <span aria-hidden="true">↗</span></button></div>
+  </dialog>
+  <dialog class="base-picker-dialog" id="base-picker-dialog" aria-labelledby="base-picker-title">
+    <div class="base-picker-shell">
+      <button class="dialog-close icon-button" type="button" data-close="base-picker-dialog" aria-label="Cerrar selección">×</button>
+      <span class="eyebrow"><span class="eyebrow-line"></span>ARMÁ TU PRENDA</span>
+      <h2 id="base-picker-title">Elegí un corte</h2>
+      <p>Seleccioná la remera que querés personalizar.</p>
+      <div class="base-cut-options">
+        <button class="base-cut-choice" type="button" data-base-cut="clasica">
+          <img src="-imagenes/modelo-clasica.jpeg" alt="">
+          <span>Clásica</span>
+        </button>
+        <button class="base-cut-choice" type="button" data-base-cut="entallada">
+          <img src="-imagenes/modelo-entallada.jpeg" alt="">
+          <span>Entallada · talle único</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="customizer-dialog" id="customizer-dialog" aria-labelledby="customizer-title">
+    <div class="customizer-shell">
+      <header class="customizer-header">
+        <button class="customizer-back" id="customizer-back" type="button">← <span>Elegir otro corte</span></button>
+        <h2 id="customizer-title">Personalizá tu remera</h2>
+        <button class="customizer-close icon-button" type="button" data-close="customizer-dialog" aria-label="Cerrar personalizador">×</button>
+      </header>
+      <div class="customizer-layout">
+        <section class="custom-preview-panel" aria-label="Vista previa en directo">
+          <div class="custom-preview" id="custom-preview">
+            <img class="custom-shirt" id="custom-base-preview" alt="Vista previa de la remera" />
+            <img class="custom-design-preview" id="custom-design-preview" alt="Diseño cargado para la remera" draggable="false" hidden />
+            <span class="custom-preview-hint" id="custom-preview-hint">Tu diseño aparecerá acá</span>
+          </div>
+          <p class="preview-caption">Vista previa ilustrativa. La estampa final puede variar.</p>
+        </section>
+        <section class="customizer-controls" aria-label="Opciones de personalización">
+          <span class="eyebrow"><span class="eyebrow-line"></span>DISEÑÁ A TU MANERA</span>
+          <h3 id="custom-cut-name">Remera clásica</h3>
+          <fieldset class="custom-option-group">
+            <legend>Color</legend>
+            <div class="custom-color-options">
+              <button class="custom-color-choice" type="button" data-custom-color="Blanco" aria-pressed="true">Blanco</button>
+              <button class="custom-color-choice" type="button" data-custom-color="Negro" aria-pressed="false">Negro</button>
+            </div>
+          </fieldset>
+          <fieldset class="custom-option-group">
+            <legend>Cara de la remera</legend>
+            <div class="custom-placement-options">
+              <button class="custom-placement-choice" type="button" data-custom-side="frente" aria-pressed="true">Frente</button>
+              <button class="custom-placement-choice" type="button" data-custom-side="espalda" aria-pressed="false">Espalda</button>
+            </div>
+          </fieldset>
+          <label class="custom-size-label" for="custom-size">Talle</label>
+          <select id="custom-size">
+            <option value="">Elegí un talle</option>
+            <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+          </select>
+          <div class="custom-design-field">
+            <label for="custom-design-file">Tu diseño</label>
+            <p>Subí una imagen para verla aplicada sobre la remera.</p>
+            <input id="custom-design-file" type="file" accept="image/*">
+            <small id="custom-design-status" role="status">Elegí una imagen (máximo 10 MB).</small>
+            <small class="custom-design-size-note">Recomendado: 300×300 px para que entre completo.</small>
+            <label class="custom-design-size-label" for="custom-design-size">Tamaño del diseño</label>
+            <input id="custom-design-size" type="range" min="5" max="60" value="34">
+          </div>
+          <p class="customizer-message" id="customizer-message" role="status"></p>
+          <button class="button button-dark custom-order-button" id="customizer-order" type="button">Consultar por WhatsApp <span aria-hidden="true">↗</span></button>
+          <small class="custom-share-note">Si tu dispositivo no permite compartir la imagen, adjuntala en el chat de WhatsApp.</small>
+        </section>
+      </div>
+    </div>
   </dialog>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>

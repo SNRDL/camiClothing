@@ -1,1 +1,6 @@
-- 
+- Saca la sección de "altura del diseño".
+- Que la imagen del diseño que subieron se pueda mover por la remera para que la persona seleccione donde la quiere y que el diseño que la persona suba como archivo se le pueda cambiar  
+el tamaño.
+- Que el botón "consultar por whatsapp" te abra directamente mi chat con la imagen del diseño de la persona adjuntada y quizá un mensaje algo tipo "me gustaria hacer este diseño".
+- En las opciones de elegir un corte deja solo Clasica y Entallada. Dentro de las opciones "entallada" diga "talle único".
+- Revisa que las imagenes de personalizar no se vean pixeleadas, en ese caso subile la resolucion.

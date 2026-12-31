@@ -35,7 +35,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 5, nombre: "Michi Glitch", grupo: "normal", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-5.jpeg",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-5.jpeg",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-5.jpeg" }
     ]
@@ -43,7 +43,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 4, nombre: "Fur Riot - Olivia Rodrigo", grupo: "normal", corte: "clasica", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-4.jpeg",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-4.jpeg",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-4.jpeg" }
     ]
@@ -98,7 +98,7 @@ window.CAMI_CATALOGO = [
   },
   {
     id: 21, nombre: "Iconic", grupo: "normal", corte: "clasica", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-21.png",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-21.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-21.png" }
     ]
@@ -130,7 +130,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 25, nombre: "Marilyn Icon", grupo: "normal", corte: "clasica", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-25.png",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-25.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Blanco", imagen: "-imagenes/-prendas-normales/img-25.png" }
     ]
@@ -155,15 +155,15 @@ window.CAMI_CATALOGO = [
 
   {
     id: 32, nombre: "Lord Kennedy", grupo: "normal", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-32.png",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-32.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-32.png" }
     ]
   },
 
   {
-    id: 33, nombre: "Lion Kennedy - Resident Evil", grupo: "normal", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-33.png",
+    id: 33, nombre: "Leon Kennedy - Resident Evil", grupo: "normal", corte: "oversize", material: "Algodón",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-33.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-33.png" }
     ]
@@ -171,7 +171,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 34, nombre: "Leon S. Kennedy Do It Better", grupo: "normal", corte: "clasica", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-34.png",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-34.png",
     piezas: [
       { nombre: "Remera", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-normales/img-34.png" }
     ]
@@ -187,7 +187,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 36, nombre: "Rock Star - Guido Sardelli", grupo: "normal", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-normales/img-36.png",
+    precio: 20000, imagen: "-imagenes/-prendas-normales/img-36.png",
     piezas: [
       { nombre: "Remera", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-normales/img-36.png" }
     ]
@@ -202,7 +202,7 @@ window.CAMI_CATALOGO = [
   },
   {
     id: 18, nombre: "Creeper / Enderman", grupo: "compartida", corte: "clásica/oversize", material: "Algodón",
-    precio: null, imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg",
+    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-1-portada.jpeg",
     piezas: [
       { nombre: "Creeper", corte: "clasica", color: "Verde", imagen: "-imagenes/-prendas-compartidas/compartida-1.jpeg" },
       { nombre: "Enderman", corte: "clasica", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-1-bis.jpeg" }
@@ -211,7 +211,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 28, nombre: "I’m So Sexy / I’m Life", grupo: "compartida", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-2.jpeg",
+    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-2-portada.jpeg",
     piezas: [
       { nombre: "I’m So Sexy", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-2.jpeg" },
       { nombre: "I’m Life", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-2-bis.jpeg" }
@@ -220,7 +220,7 @@ window.CAMI_CATALOGO = [
 
   {
     id: 29, nombre: "You Are the / To My 3", grupo: "compartida", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-4.jpeg",
+    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-4-portada.jpeg",
     piezas: [
       { nombre: "You Are the", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-4.jpeg" },
       { nombre: "To My 3", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-4-bis.jpeg" }
@@ -228,7 +228,7 @@ window.CAMI_CATALOGO = [
   },
   {
     id: 30, nombre: "I love my girlfriend / boyfriend", grupo: "compartida", corte: "oversize/entallada", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-5.jpeg",
+    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-5-portada.jpeg",
     piezas: [
       { nombre: "I love my girlfriend", corte: "oversize", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-5.jpeg" },
       { nombre: "I love my boyfriend", corte: "entallada", color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-5-bis.jpeg" }
@@ -236,7 +236,7 @@ window.CAMI_CATALOGO = [
   },
   {
     id: 12, nombre: "Jaguar", grupo: "compartida", corte: "oversize", material: "Algodón",
-    precio: 15000, imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg",
+    precio: 20000, imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg",
     piezas: [
       { nombre: "Jaguar de espaldas", corte: "oversize", color: "Blanco", imagen: "-imagenes/-prendas-compartidas/compartida-3.jpeg", variantes: [{ color: "Negro", imagen: "-imagenes/-prendas-compartidas/compartida-3-bis.jpeg" }] },
     ]

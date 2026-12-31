@@ -287,7 +287,7 @@
   dibujarCatalogo();
   dibujarCompartidas();
 
-  // Detalle del producto, vista individual, colores y guía de talles
+  // Detalle del producto, vista individual y colores
   const detalle = $("#product-dialog");
   const selectorTalle = $("#size-select");
   let ficha = null;
@@ -317,9 +317,6 @@
     selectorTalle.innerHTML = '<option value="">Elegí un talle</option>' +
       talles.map(talle => '<option value="' + talle + '">' + talle + '</option>').join("");
     selectorTalle.value = seleccion.talle;
-    const corteGuia = catalogo?.claveCorte(pieza.corte) || pieza.corte;
-    $("#guide-image").src = pieza.guia || ficha.guia || "-imagenes/-guias-talles/" + corteGuia + ".svg";
-    $("#guide-image").alt = "Guía de talles " + tipos(pieza);
     $("#detail-message").textContent = "";
   };
   const abrirDetalle = (id, productoDestacado = null) => {
@@ -327,7 +324,6 @@
     if (!ficha || !ficha.piezas.length) return;
     piezaActual = 0;
     elecciones = ficha.piezas.map(pieza => ({ color: colorInicial(pieza), talle: "" }));
-    $(".size-guide").open = false;
     dibujarDetalle();
     detalle.showModal();
   };
@@ -347,6 +343,216 @@
   });
   selectorTalle.addEventListener("change", () => {
     if (ficha) elecciones[piezaActual].talle = selectorTalle.value;
+  });
+
+  // Personalizador de remeras con vista previa en directo.
+  const selectorBase = $("#base-picker-dialog");
+  const personalizador = $("#customizer-dialog");
+  const selectorCorteNombre = $("#custom-cut-name");
+  const selectorColorPersonalizado = $$(".custom-color-choice");
+  const archivoDiseno = $("#custom-design-file");
+  const imagenDiseno = $("#custom-design-preview");
+  const estadoDiseno = $("#custom-design-status");
+  const mensajePersonalizador = $("#customizer-message");
+  const imagenesCorte = Object.fromEntries($$(".base-cut-choice").map(boton =>
+    [boton.dataset.baseCut, boton.querySelector("img").getAttribute("src")]));
+  const imagenesEspalda = {
+    clasica: "-imagenes/modelo-clasica-ESPALDA.jpeg",
+    entallada: "-imagenes/modelo-entallada-ESPALDA.jpeg"
+  };
+  const nombreCorte = Object.fromEntries($$(".base-cut-choice").map(boton =>
+    [boton.dataset.baseCut, boton.querySelector("span").textContent]));
+  const selectorCaraDiseno = $$(".custom-placement-choice[data-custom-side]");
+  const controlTamanoDiseno = $("#custom-design-size");
+  const personalizacion = { corte: "clasica", color: "Blanco", talle: "", cara: "frente", archivo: null, urlDiseno: "", posicionX: 50, posicionY: 45, tamano: 34 };
+  const zonaEstampa = { izquierda: 20, derecha: 80, arriba: 16, abajo: 90 };
+  const limitarPosicionDiseno = () => {
+    const vista = $("#custom-preview").getBoundingClientRect();
+    const diseno = imagenDiseno.getBoundingClientRect();
+    if (!vista.width || !vista.height || !diseno.width || !diseno.height) return;
+    const mitadAncho = diseno.width / 2;
+    const mitadAlto = diseno.height / 2;
+    const minimoX = zonaEstampa.izquierda / 100 * vista.width + mitadAncho;
+    const maximoX = zonaEstampa.derecha / 100 * vista.width - mitadAncho;
+    const minimoY = zonaEstampa.arriba / 100 * vista.height + mitadAlto;
+    const maximoY = zonaEstampa.abajo / 100 * vista.height - mitadAlto;
+    personalizacion.posicionX = Math.max(minimoX, Math.min(maximoX, personalizacion.posicionX / 100 * vista.width)) / vista.width * 100;
+    personalizacion.posicionY = Math.max(minimoY, Math.min(maximoY, personalizacion.posicionY / 100 * vista.height)) / vista.height * 100;
+    imagenDiseno.style.left = personalizacion.posicionX + "%";
+    imagenDiseno.style.top = personalizacion.posicionY + "%";
+  };
+  const actualizarLimiteTamanoDiseno = () => {
+    if (!imagenDiseno.naturalWidth || !imagenDiseno.naturalHeight) return;
+    const vista = $("#custom-preview").getBoundingClientRect();
+    if (!vista.width || !vista.height) return;
+    const anchoMaximo = zonaEstampa.derecha - zonaEstampa.izquierda;
+    const altoMaximo = zonaEstampa.abajo - zonaEstampa.arriba;
+    const maximo = Math.floor(Math.min(
+      anchoMaximo,
+      altoMaximo * vista.height / vista.width * imagenDiseno.naturalWidth / imagenDiseno.naturalHeight
+    ));
+    controlTamanoDiseno.max = String(Math.max(Number(controlTamanoDiseno.min), maximo));
+    personalizacion.tamano = Math.min(personalizacion.tamano, Number(controlTamanoDiseno.max));
+    imagenDiseno.style.width = personalizacion.tamano + "%";
+    controlTamanoDiseno.value = personalizacion.tamano;
+    limitarPosicionDiseno();
+  };
+  imagenDiseno.addEventListener("load", actualizarLimiteTamanoDiseno);
+  window.addEventListener("resize", actualizarLimiteTamanoDiseno);
+  const liberarScrollPersonalizador = () => {
+    if (!selectorBase.open && !personalizador.open && navMovil.inert) document.body.classList.remove("no-scroll");
+  };
+  selectorBase.addEventListener("close", liberarScrollPersonalizador);
+  personalizador.addEventListener("close", liberarScrollPersonalizador);
+  const mostrarPersonalizacion = () => {
+    const imagenBase = $("#custom-base-preview");
+    const vistaTrasera = personalizacion.cara === "espalda";
+    const rutaImagenBase = vistaTrasera ? imagenesEspalda[personalizacion.corte] : imagenesCorte[personalizacion.corte];
+    if (rutaImagenBase) {
+      imagenBase.src = rutaImagenBase;
+    } else {
+      imagenBase.removeAttribute("src");
+    }
+    imagenBase.alt = "Vista previa de la " + (vistaTrasera ? "espalda" : "parte frontal") + " de la remera " + nombreCorte[personalizacion.corte].toLowerCase();
+    const vistaPersonalizada = $("#custom-preview");
+    vistaPersonalizada.classList.toggle("is-black", personalizacion.color === "Negro");
+    imagenDiseno.style.top = personalizacion.posicionY + "%";
+    imagenDiseno.style.left = personalizacion.posicionX + "%";
+    imagenDiseno.style.width = personalizacion.tamano + "%";
+    controlTamanoDiseno.value = personalizacion.tamano;
+    selectorCorteNombre.textContent = "Remera " + nombreCorte[personalizacion.corte].toLowerCase();
+    selectorColorPersonalizado.forEach(boton => {
+      boton.setAttribute("aria-pressed", String(boton.dataset.customColor === personalizacion.color));
+    });
+    selectorCaraDiseno.forEach(boton => {
+      boton.setAttribute("aria-pressed", String(boton.dataset.customSide === personalizacion.cara));
+    });
+    const selectorTalle = $("#custom-size");
+    if (personalizacion.corte === "entallada") {
+      selectorTalle.innerHTML = '<option value="">Elegí el talle único</option><option value="Talle único"' +
+        (personalizacion.talle === "Talle único" ? " selected" : "") + '>Talle único</option>';
+      if (!personalizacion.talle) personalizacion.talle = "Talle único";
+    } else {
+      selectorTalle.innerHTML = '<option value="">Elegí un talle</option>' +
+        ["XS", "S", "M", "L", "XL", "XXL"].map(talle =>
+          '<option value="' + talle + '"' + (personalizacion.talle === talle ? " selected" : "") + ">" + talle + "</option>"
+        ).join("");
+      if (personalizacion.talle === "Talle único") personalizacion.talle = "";
+    }
+    selectorTalle.value = personalizacion.talle;
+    imagenDiseno.hidden = !personalizacion.urlDiseno;
+    if (personalizacion.urlDiseno) imagenDiseno.src = personalizacion.urlDiseno;
+    else imagenDiseno.removeAttribute("src");
+    $("#custom-preview-hint").hidden = Boolean(personalizacion.urlDiseno);
+    actualizarLimiteTamanoDiseno();
+  };
+  $("#customize-open").addEventListener("click", () => {
+    document.body.classList.add("no-scroll");
+    selectorBase.showModal();
+  });
+  $$(".base-cut-choice").forEach(boton => boton.addEventListener("click", () => {
+    personalizacion.corte = boton.dataset.baseCut;
+    mostrarPersonalizacion();
+    selectorBase.close();
+    document.body.classList.add("no-scroll");
+    personalizador.showModal();
+  }));
+  selectorColorPersonalizado.forEach(boton => boton.addEventListener("click", () => {
+    personalizacion.color = boton.dataset.customColor;
+    mostrarPersonalizacion();
+  }));
+  selectorCaraDiseno.forEach(boton => boton.addEventListener("click", () => {
+    personalizacion.cara = boton.dataset.customSide;
+    mostrarPersonalizacion();
+  }));
+  $("#custom-size").addEventListener("change", evento => {
+    personalizacion.talle = evento.target.value;
+  });
+  controlTamanoDiseno.addEventListener("input", () => {
+    personalizacion.tamano = Number(controlTamanoDiseno.value);
+    mostrarPersonalizacion();
+    limitarPosicionDiseno();
+  });
+  let arrastrandoDiseno = false;
+  imagenDiseno.addEventListener("pointerdown", evento => {
+    if (!personalizacion.urlDiseno) return;
+    evento.preventDefault();
+    arrastrandoDiseno = true;
+    imagenDiseno.setPointerCapture(evento.pointerId);
+  });
+  imagenDiseno.addEventListener("pointermove", evento => {
+    if (!arrastrandoDiseno) return;
+    const vista = $("#custom-preview").getBoundingClientRect();
+    personalizacion.posicionX = ((evento.clientX - vista.left) / vista.width) * 100;
+    personalizacion.posicionY = ((evento.clientY - vista.top) / vista.height) * 100;
+    limitarPosicionDiseno();
+  });
+  const terminarArrastre = evento => {
+    if (!arrastrandoDiseno) return;
+    arrastrandoDiseno = false;
+    if (imagenDiseno.hasPointerCapture(evento.pointerId)) imagenDiseno.releasePointerCapture(evento.pointerId);
+  };
+  imagenDiseno.addEventListener("pointerup", terminarArrastre);
+  imagenDiseno.addEventListener("pointercancel", terminarArrastre);
+  archivoDiseno.addEventListener("change", () => {
+    const archivo = archivoDiseno.files[0];
+    mensajePersonalizador.textContent = "";
+    if (!archivo) return;
+    if (!archivo.type.startsWith("image/")) {
+      if (personalizacion.urlDiseno) URL.revokeObjectURL(personalizacion.urlDiseno);
+      personalizacion.archivo = null;
+      personalizacion.urlDiseno = "";
+      archivoDiseno.value = "";
+      mostrarPersonalizacion();
+      estadoDiseno.textContent = "El archivo debe ser una imagen.";
+      return;
+    }
+    if (archivo.size > 10 * 1024 * 1024) {
+      if (personalizacion.urlDiseno) URL.revokeObjectURL(personalizacion.urlDiseno);
+      personalizacion.archivo = null;
+      personalizacion.urlDiseno = "";
+      archivoDiseno.value = "";
+      mostrarPersonalizacion();
+      estadoDiseno.textContent = "La imagen supera el límite de 10 MB.";
+      return;
+    }
+    if (personalizacion.urlDiseno) URL.revokeObjectURL(personalizacion.urlDiseno);
+    personalizacion.archivo = archivo;
+    personalizacion.urlDiseno = URL.createObjectURL(archivo);
+    estadoDiseno.textContent = archivo.name;
+    mostrarPersonalizacion();
+  });
+  $("#customizer-back").addEventListener("click", () => {
+    personalizador.close();
+    selectorBase.showModal();
+  });
+  $("#customizer-order").addEventListener("click", async () => {
+    if (!personalizacion.talle) {
+      mensajePersonalizador.textContent = "Elegí un talle para continuar.";
+      $("#custom-size").focus();
+      return;
+    }
+    if (!personalizacion.archivo) {
+      mensajePersonalizador.textContent = "Cargá una imagen con el diseño que querés usar.";
+      archivoDiseno.focus();
+      return;
+    }
+    const mensaje = "¡Hola! Me gustaría hacer este diseño en una remera:\n" +
+      "Corte: " + nombreCorte[personalizacion.corte] + "\n" +
+      "Color: " + personalizacion.color + "\n" +
+      "Talle: " + personalizacion.talle + "\n" +
+      "Cara: " + (personalizacion.cara === "espalda" ? "Espalda" : "Frente") + "\n" +
+      "Posición del diseño: " + Math.round(personalizacion.posicionX) + "% horizontal, " + Math.round(personalizacion.posicionY) + "% vertical\n" +
+      "Tamaño del diseño: " + personalizacion.tamano + "%\n" +
+      "Diseño: " + personalizacion.archivo.name + " (imagen adjunta).";
+    window.open(whatsapp(mensaje + "\n\nVoy a adjuntar la imagen del diseño en este chat."), "_blank", "noopener,noreferrer");
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [personalizacion.archivo] })) {
+      try {
+        await navigator.share({ title: "Remera personalizada", text: mensaje, files: [personalizacion.archivo] });
+      } catch (error) {
+        if (error.name !== "AbortError") mensajePersonalizador.textContent = "No se pudo compartir la imagen. Podés adjuntarla manualmente en WhatsApp.";
+      }
+    }
   });
 
   // Carrito guardado localmente y migración de pedidos anteriores
@@ -493,8 +699,8 @@
       const detalles = item.selecciones.map(s => s.color + ", talle " + (s.talle || "a coordinar")).join(" / ");
       return "• " + item.qty + " × " + producto.nombre + " (" + detalles + ") · " + precioTexto(producto.precio);
     });
-    const mensaje = "¡Hola! Quiero consultar por este pedido de Cami Clothing:\n" + lineas.join("\n") +
-      "\n\nSubtotal estimado: " + moneda.format(subtotal()) + (tienePrecioPendiente() ? " + precios a consultar" : "") +
+    const mensaje = "¡Hola! Este es mi pedido:\n" + lineas.join("\n") +
+      "\n\nSUBTOTAL ESTIMADO: " + moneda.format(subtotal()) + (tienePrecioPendiente() ? " + precios a consultar" : "") +
       "\nQuisiera coordinar disponibilidad, pago y entrega.";
     window.open(whatsapp(mensaje), "_blank", "noopener,noreferrer");
   });
