@@ -357,8 +357,8 @@
   const imagenesCorte = Object.fromEntries($$(".base-cut-choice").map(boton =>
     [boton.dataset.baseCut, boton.querySelector("img").getAttribute("src")]));
   const imagenesEspalda = {
-    clasica: "-imagenes/modelo-clasica-ESPALDA.jpeg",
-    entallada: "-imagenes/modelo-entallada-ESPALDA.jpeg"
+    clasica: "-imagenes/modelo-clasica-espalda.jpeg",
+    entallada: "-imagenes/modelo-entallada-espalda.jpeg"
   };
   const nombreCorte = Object.fromEntries($$(".base-cut-choice").map(boton =>
     [boton.dataset.baseCut, boton.querySelector("span").textContent]));
@@ -429,15 +429,16 @@
     });
     const selectorTalle = $("#custom-size");
     if (personalizacion.corte === "entallada") {
-      selectorTalle.innerHTML = '<option value="">Elegí el talle único</option><option value="Talle único"' +
-        (personalizacion.talle === "Talle único" ? " selected" : "") + '>Talle único</option>';
-      if (!personalizacion.talle) personalizacion.talle = "Talle único";
+      personalizacion.talle = "Talle único";
+      selectorTalle.innerHTML = '<option value="Talle único" selected>Talle único</option>';
+      selectorTalle.disabled = true;
     } else {
       selectorTalle.innerHTML = '<option value="">Elegí un talle</option>' +
         ["XS", "S", "M", "L", "XL", "XXL"].map(talle =>
           '<option value="' + talle + '"' + (personalizacion.talle === talle ? " selected" : "") + ">" + talle + "</option>"
         ).join("");
       if (personalizacion.talle === "Talle único") personalizacion.talle = "";
+      selectorTalle.disabled = false;
     }
     selectorTalle.value = personalizacion.talle;
     imagenDiseno.hidden = !personalizacion.urlDiseno;
@@ -526,6 +527,63 @@
     personalizador.close();
     selectorBase.showModal();
   });
+  const cargarImagenCanvas = fuente => new Promise((resolve, reject) => {
+    const imagen = new Image();
+    imagen.onload = () => resolve(imagen);
+    imagen.onerror = () => reject(new Error("No se pudo cargar una imagen para compartir."));
+    imagen.src = fuente;
+  });
+  const dibujarImagenContenida = (contexto, imagen, ancho, alto) => {
+    const escala = Math.min(ancho / imagen.naturalWidth, alto / imagen.naturalHeight);
+    const anchoDibujado = imagen.naturalWidth * escala;
+    const altoDibujado = imagen.naturalHeight * escala;
+    const izquierda = (ancho - anchoDibujado) / 2;
+    const arriba = (alto - altoDibujado) / 2;
+    contexto.drawImage(imagen, izquierda, arriba, anchoDibujado, altoDibujado);
+  };
+  const crearImagenDiseño = async () => {
+    const vistaTrasera = personalizacion.cara === "espalda";
+    const rutaBase = vistaTrasera ? imagenesEspalda[personalizacion.corte] : imagenesCorte[personalizacion.corte];
+    if (!rutaBase) throw new Error("No se encontró la imagen base.");
+    const [imagenBase, imagenDisenoArchivo] = await Promise.all([
+      cargarImagenCanvas(rutaBase),
+      cargarImagenCanvas(personalizacion.urlDiseno)
+    ]);
+    const ancho = 700;
+    const alto = 900;
+    const canvas = document.createElement("canvas");
+    canvas.width = ancho;
+    canvas.height = alto;
+    const contexto = canvas.getContext("2d");
+    if (!contexto) throw new Error("No se pudo crear la imagen.");
+
+    contexto.fillStyle = "#f4f1ea";
+    contexto.fillRect(0, 0, ancho, alto);
+    if (personalizacion.color === "Negro") contexto.filter = "invert(1) brightness(1.7)";
+    dibujarImagenContenida(contexto, imagenBase, ancho, alto);
+    contexto.filter = "none";
+
+    const anchoDiseno = ancho * personalizacion.tamano / 100;
+    const escalaDiseno = anchoDiseno / imagenDisenoArchivo.naturalWidth;
+    const altoDiseno = imagenDisenoArchivo.naturalHeight * escalaDiseno;
+    const posicionX = ancho * personalizacion.posicionX / 100;
+    const posicionY = alto * personalizacion.posicionY / 100;
+    contexto.drawImage(
+      imagenDisenoArchivo,
+      posicionX - anchoDiseno / 2,
+      posicionY - altoDiseno / 2,
+      anchoDiseno,
+      altoDiseno
+    );
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob
+        ? resolve(new File([blob], "diseno-cami-clothing.png", { type: "image/png" }))
+        : reject(new Error("No se pudo generar la imagen.")),
+      "image/png",
+      1);
+    });
+  };
   $("#customizer-order").addEventListener("click", async () => {
     if (!personalizacion.talle) {
       mensajePersonalizador.textContent = "Elegí un talle para continuar.";
@@ -537,21 +595,30 @@
       archivoDiseno.focus();
       return;
     }
-    const mensaje = "¡Hola! Me gustaría hacer este diseño en una remera:\n" +
-      "Corte: " + nombreCorte[personalizacion.corte] + "\n" +
+    const nombreCortePedido = personalizacion.corte === "entallada" ? "Entallada" : "Clásica";
+    const mensaje = "¡Hola! Me gustaría hacer una remera con:\n" +
+      "Corte: " + nombreCortePedido + "\n" +
       "Color: " + personalizacion.color + "\n" +
       "Talle: " + personalizacion.talle + "\n" +
-      "Cara: " + (personalizacion.cara === "espalda" ? "Espalda" : "Frente") + "\n" +
-      "Posición del diseño: " + Math.round(personalizacion.posicionX) + "% horizontal, " + Math.round(personalizacion.posicionY) + "% vertical\n" +
-      "Tamaño del diseño: " + personalizacion.tamano + "%\n" +
-      "Diseño: " + personalizacion.archivo.name + " (imagen adjunta).";
-    window.open(whatsapp(mensaje + "\n\nVoy a adjuntar la imagen del diseño en este chat."), "_blank", "noopener,noreferrer");
-    if (navigator.canShare && navigator.share && navigator.canShare({ files: [personalizacion.archivo] })) {
-      try {
-        await navigator.share({ title: "Remera personalizada", text: mensaje, files: [personalizacion.archivo] });
-      } catch (error) {
-        if (error.name !== "AbortError") mensajePersonalizador.textContent = "No se pudo compartir la imagen. Podés adjuntarla manualmente en WhatsApp.";
-      }
+      "Lugar del diseño: " + (personalizacion.cara === "espalda" ? "Dorso" : "Frente");
+    const avisoImagen = "IMPORTANTE: La imagen de referencia debe enviarse por mensaje separado.";
+    mensajePersonalizador.textContent = avisoImagen;
+    window.open(whatsapp(mensaje), "_blank", "noopener,noreferrer");
+    window.alert(avisoImagen);
+
+    try {
+      const imagenDiseño = await crearImagenDiseño();
+      const enlaceImagen = document.createElement("a");
+      const urlImagen = URL.createObjectURL(imagenDiseño);
+      enlaceImagen.href = urlImagen;
+      enlaceImagen.download = imagenDiseño.name;
+      document.body.appendChild(enlaceImagen);
+      enlaceImagen.click();
+      enlaceImagen.remove();
+      setTimeout(() => URL.revokeObjectURL(urlImagen), 1000);
+      mensajePersonalizador.textContent = avisoImagen + " Se descargó la foto de referencia.";
+    } catch (error) {
+      mensajePersonalizador.textContent = avisoImagen + " No se pudo descargar la foto automáticamente.";
     }
   });
 
